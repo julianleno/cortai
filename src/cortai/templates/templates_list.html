@@ -7,21 +7,21 @@ Templates — Cortaí
 {% block content %}
 {# Mesmos nomes e desenhos de enquadramento da tela Novo corte (index.html) #}
 {% set layout_info = {
-    'auto': ('Segue o rosto', [8, 9, 14, 14, 7, '#FF6A2B'], [4, 27, 22, 19, 8, '#4A4A54']),
-    'active_speaker': ('Ativo por fala', [2, 8, 12, 12, 6, '#FF6A2B'], [16, 26, 12, 12, 6, '#4A4A54']),
-    'card_frame': ('Card social', [3, 16, 24, 15, 3, '#FF6A2B'], [3, 9, 16, 3, 2, '#4A4A54']),
+    'auto': (_('Segue o rosto'), [8, 9, 14, 14, 7, '#FF6A2B'], [4, 27, 22, 19, 8, '#4A4A54']),
+    'active_speaker': (_('Ativo por fala'), [2, 8, 12, 12, 6, '#FF6A2B'], [16, 26, 12, 12, 6, '#4A4A54']),
+    'card_frame': (_('Card social'), [3, 16, 24, 15, 3, '#FF6A2B'], [3, 9, 16, 3, 2, '#4A4A54']),
     'header_footer_frame': ('Editorial', [0, 15, 30, 16, 0, '#FF6A2B'], [0, 0, 30, 9, 0, '#4A4A54']),
-    'blurred_background': ('Fundo desfocado', [0, 0, 30, 46, 0, '#2E2E35'], [0, 15, 30, 16, 0, '#FF6A2B']),
-    'all_faces': ('Todos os rostos', [3, 4, 24, 18, 4, '#FF6A2B'], [3, 24, 24, 18, 4, '#FF6A2B']),
-    'center': ('Crop central', [6, 0, 18, 46, 0, '#FF6A2B'], None),
+    'blurred_background': (_('Fundo desfocado'), [0, 0, 30, 46, 0, '#2E2E35'], [0, 15, 30, 16, 0, '#FF6A2B']),
+    'all_faces': (_('Todos os rostos'), [3, 4, 24, 18, 4, '#FF6A2B'], [3, 24, 24, 18, 4, '#FF6A2B']),
+    'center': (_('Crop central'), [6, 0, 18, 46, 0, '#FF6A2B'], None),
 } %}
 <div class="d-flex flex-column gap-4 pt-3 mx-auto" style="max-width: 920px;">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
             <h1 class="fw-bold mb-1" style="font-size: 2rem; letter-spacing: -0.03em;">Templates</h1>
-            <p class="mb-0 ct-hint" style="font-size: 0.95rem;">Enquadramento, legenda e marca d'água salvos para usar em qualquer corte.</p>
+            <p class="mb-0 ct-hint" style="font-size: 0.95rem;">{{ _("Enquadramento, legenda e marca d'água salvos para usar em qualquer corte.") }}</p>
         </div>
-        {% if templates %}<a href="{{ url_for('templates_new') }}" class="btn btn-caju ct-btn"><i class="fas fa-plus" aria-hidden="true"></i>Novo template</a>{% endif %}
+        {% if templates %}<a href="{{ url_for('templates_new') }}" class="btn btn-caju ct-btn"><i class="fas fa-plus" aria-hidden="true"></i>{{ _('Novo template') }}</a>{% endif %}
     </div>
 
     {% if templates %}
@@ -38,24 +38,24 @@ Templates — Cortaí
                 <h2 class="ct-h2 mb-2 text-break" style="font-size: 1.125rem;">{{ tpl.name }}</h2>
                 <div class="d-flex flex-wrap gap-2">
                     <span class="ct-chip ct-chip-muted">{{ info[0] }}</span>
-                    <span class="ct-chip ct-chip-muted">{{ caption_presets.get(tpl.config.caption_preset, {}).get('label', tpl.config.caption_preset) }} · {{ tpl.config.caption_font }}</span>
+                    <span class="ct-chip ct-chip-muted">{{ _(caption_presets.get(tpl.config.caption_preset, {}).get('label', tpl.config.caption_preset)) }} · {{ tpl.config.caption_font }}</span>
                     {% if tpl.config.watermark.enabled %}
-                    <span class="ct-chip ct-chip-caju">Marca d'água</span>
+                    <span class="ct-chip ct-chip-caju">{{ _("Marca d'água") }}</span>
                     {% else %}
-                    <span class="ct-chip ct-chip-muted">Sem marca d'água</span>
+                    <span class="ct-chip ct-chip-muted">{{ _("Sem marca d'água") }}</span>
                     {% endif %}
-                    {% if tpl.config.title %}<span class="ct-chip ct-chip-sol text-break">Título: {{ tpl.config.title }}</span>{% endif %}
+                    {% if tpl.config.title %}<span class="ct-chip ct-chip-sol text-break">{{ _('Título: {titulo}', titulo=tpl.config.title) }}</span>{% endif %}
                     {% if tpl.config.cta %}<span class="ct-chip ct-chip-sol text-break">CTA: {{ tpl.config.cta }}</span>{% endif %}
                 </div>
             </div>
             <div class="d-flex gap-2">
-                <a href="{{ url_for('templates_edit', template_id=tpl.id) }}" class="btn btn-outline-cortai ct-btn" aria-label="Editar {{ tpl.name }}">
-                    <i class="fas fa-pen" aria-hidden="true"></i>Editar
+                <a href="{{ url_for('templates_edit', template_id=tpl.id) }}" class="btn btn-outline-cortai ct-btn" aria-label="{{ _('Editar {nome}', nome=tpl.name) }}">
+                    <i class="fas fa-pen" aria-hidden="true"></i>{{ _('Editar') }}
                 </a>
                 <form method="POST" action="{{ url_for('templates_delete', template_id=tpl.id) }}" class="d-inline"
-                      data-name="{{ tpl.name }}" onsubmit="return confirm('Remover o template ' + this.dataset.name + '?');">
-                    <button type="submit" class="btn ct-btn" aria-label="Remover {{ tpl.name }}"
-                            style="color: var(--bs-danger-text-emphasis); border: 1px solid var(--border-dark); border-radius: var(--radius-md);">Remover</button>
+                      data-confirm="{{ _('Remover o template {nome}?', nome=tpl.name) }}" onsubmit="return confirm(this.dataset.confirm);">
+                    <button type="submit" class="btn ct-btn" aria-label="{{ _('Remover {nome}', nome=tpl.name) }}"
+                            style="color: var(--bs-danger-text-emphasis); border: 1px solid var(--border-dark); border-radius: var(--radius-md);">{{ _('Remover') }}</button>
                 </form>
             </div>
         </li>
@@ -65,10 +65,10 @@ Templates — Cortaí
     <section class="ct-section d-flex flex-column align-items-center text-center gap-3" style="padding: 48px 24px;">
         <span class="ct-icon-box"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
         <div>
-            <h2 class="ct-h2 mb-1">Nenhum template ainda</h2>
-            <p class="mb-0 ct-hint" style="font-size: 0.95rem;">Crie um para reutilizar enquadramento, legenda e marca d'água entre vídeos.</p>
+            <h2 class="ct-h2 mb-1">{{ _('Nenhum template ainda') }}</h2>
+            <p class="mb-0 ct-hint" style="font-size: 0.95rem;">{{ _("Crie um para reutilizar enquadramento, legenda e marca d'água entre vídeos.") }}</p>
         </div>
-        <a href="{{ url_for('templates_new') }}" class="btn btn-caju ct-btn"><i class="fas fa-plus" aria-hidden="true"></i>Criar template</a>
+        <a href="{{ url_for('templates_new') }}" class="btn btn-caju ct-btn"><i class="fas fa-plus" aria-hidden="true"></i>{{ _('Criar template') }}</a>
     </section>
     {% endif %}
 </div>

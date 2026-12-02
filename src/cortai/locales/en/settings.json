@@ -1,0 +1,22 @@
+{
+  "Configurações": "Settings",
+  "Obter chave no Google AI Studio": "Get a key at Google AI Studio",
+  "Obter chave na OpenAI": "Get a key at OpenAI",
+  "Obter chave no Anthropic Console": "Get a key at the Anthropic Console",
+  "Obter chave na NVIDIA": "Get a key at NVIDIA",
+  "Recomendada, tem plano gratuito.": "Recommended, has a free plan.",
+  "Usada como reserva.": "Used as a fallback.",
+  "Idioma, chaves de IA e acesso ao YouTube. Tudo fica salvo só neste computador.": "Language, AI keys and YouTube access. Everything is saved only on this computer.",
+  "Chaves de API": "API keys",
+  "opcionais": "optional",
+  "<strong>Sem nenhuma chave, o Cortaí funciona 100% offline.</strong> A escolha dos cortes usa regras locais (frases e fala no áudio) e a transcrição usa o Faster-Whisper no seu computador. Nada é enviado para fora.": "<strong>Without any key, Cortaí works 100% offline.</strong> Clip selection uses local rules (sentences and speech in the audio) and transcription uses Faster-Whisper on your computer. Nothing is sent out.",
+  "Salva": "Saved",
+  "(abre em nova aba)": "(opens in a new tab)",
+  "Modelo padrão: <code>{modelo}</code>": "Default model: <code>{modelo}</code>",
+  "Navegador de onde pegar os cookies": "Browser to take cookies from",
+  "Automático": "Automatic",
+  "Desativado (sem cookies)": "Disabled (no cookies)",
+  "Usado quando o YouTube pede login ou verificação de robô (\"Sign in to confirm you're not a bot\"). No modo automático, tenta Chrome, Edge, Firefox, Brave e Opera.": "Used when YouTube asks you to sign in or prove you are not a bot (\"Sign in to confirm you're not a bot\"). In automatic mode, it tries Chrome, Edge, Firefox, Brave and Opera.",
+  "Cancelar": "Cancel",
+  "Salvar": "Save"
+}

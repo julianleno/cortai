@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}
-Preparando o Cortaí
+{{ _('Preparando o Cortaí') }}
 {% endblock %}
 
 {% block content %}
@@ -19,37 +19,37 @@ Preparando o Cortaí
 
 <div class="mx-auto pt-3" style="max-width: 640px;">
     <div class="text-center mb-4">
-        <h1 class="fw-bold mb-1" style="font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -0.03em;">Preparando o Cortaí</h1>
-        <p class="mb-0" style="color: var(--text-muted);">Só na primeira vez: o Cortaí confere o que precisa para cortar seus vídeos.</p>
+        <h1 class="fw-bold mb-1" style="font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -0.03em;">{{ _('Preparando o Cortaí') }}</h1>
+        <p class="mb-0" style="color: var(--text-muted);">{{ _('Só na primeira vez: o Cortaí confere o que precisa para cortar seus vídeos.') }}</p>
     </div>
 
-    <section class="ct-section" aria-label="Itens da preparação">
+    <section class="ct-section" aria-label="{{ _('Itens da preparação') }}">
         <ul class="ct-prep-list">
             <li class="ct-prep" id="prep-ffmpeg" data-estado="{{ preparo.ffmpeg.estado }}">
                 <span class="ct-prep-icon" aria-hidden="true"></span>
                 <div class="flex-grow-1" style="min-width: 0;">
                     <strong>FFmpeg</strong>
-                    <span class="ct-hint d-block">Corta, enquadra e exporta os vídeos.</span>
+                    <span class="ct-hint d-block">{{ _('Corta, enquadra e exporta os vídeos.') }}</span>
                     <div class="ct-prep-bar" hidden><span></span></div>
                     <span class="ct-hint d-block" data-msg aria-live="polite"></span>
                 </div>
-                <button type="button" class="btn btn-caju ct-btn flex-none text-nowrap" data-action="ffmpeg" hidden>Instalar FFmpeg</button>
+                <button type="button" class="btn btn-caju ct-btn flex-none text-nowrap" data-action="ffmpeg" hidden>{{ _('Instalar FFmpeg') }}</button>
             </li>
             <li class="ct-prep" id="prep-modelo" data-estado="{{ preparo.modelo.estado }}">
                 <span class="ct-prep-icon" aria-hidden="true"></span>
                 <div class="flex-grow-1" style="min-width: 0;">
-                    <strong>Modelo de transcrição</strong>
-                    <span class="ct-hint d-block">Transforma a fala em legenda, no seu computador.</span>
+                    <strong>{{ _('Modelo de transcrição') }}</strong>
+                    <span class="ct-hint d-block">{{ _('Transforma a fala em legenda, no seu computador.') }}</span>
                     <div class="ct-prep-bar" hidden><span></span></div>
                     <span class="ct-hint d-block" data-msg aria-live="polite"></span>
                 </div>
-                <button type="button" class="btn btn-outline-cortai ct-btn flex-none text-nowrap" data-action="modelo" hidden>Tentar de novo</button>
+                <button type="button" class="btn btn-outline-cortai ct-btn flex-none text-nowrap" data-action="modelo" hidden>{{ _('Tentar de novo') }}</button>
             </li>
         </ul>
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 pt-3" style="border-top: 1px solid var(--border-dark);">
-            <a href="{{ url_for('index') }}" class="btn btn-outline-cortai ct-btn" id="prepSkip">Continuar mesmo assim</a>
-            <a href="{{ url_for('index') }}" class="btn btn-caju ct-btn" id="prepStart" aria-disabled="true">Começar <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-cortai ct-btn" id="prepSkip">{{ _('Continuar mesmo assim') }}</a>
+            <a href="{{ url_for('index') }}" class="btn btn-caju ct-btn" id="prepStart" aria-disabled="true">{{ _('Começar') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
     </section>
 </div>
@@ -63,6 +63,10 @@ Preparando o Cortaí
     var timer = null;
 
     function mb(bytes) { return Math.round((bytes || 0) / 1e6); }
+    // Preenche {nome} nos textos traduzidos
+    function fill(text, values) { return text.replace(/\{(\w+)\}/g, function (m, k) { return values[k]; }); }
+    var failed = {{ _('Não deu certo.')|tojson }}, retryHint = ' ' + {{ _('Verifique a internet e tente de novo.')|tojson }};
+    var retry = {{ _('Tentar de novo')|tojson }};
 
     function progress(item, s) {
         var bar = item.querySelector('.ct-prep-bar');
@@ -87,29 +91,31 @@ Preparando o Cortaí
     function render() {
         var f = state.ffmpeg, m = state.modelo;
         var fMsg = {
-            pronto: 'Encontrado. Tudo certo.',
+            pronto: {{ _('Encontrado. Tudo certo.')|tojson }},
             faltando: f.pode_instalar
-                ? 'Não encontrado. O Cortaí baixa uma cópia portátil (cerca de 120 MB) só para ele, sem mexer no sistema.'
-                : 'Não encontrado. Instale com <code>sudo apt install ffmpeg</code> (Linux) ou <code>brew install ffmpeg</code> (macOS) e abra o Cortaí de novo.',
-            baixando: 'Baixando… ' + mb(f.baixado) + (f.total ? ' de ' + mb(f.total) : '') + ' MB',
-            instalando: 'Instalando…',
-            erro: (f.erro || 'Não deu certo.') + ' Verifique a internet e tente de novo.'
+                ? {{ _('Não encontrado. O Cortaí baixa uma cópia portátil (cerca de 120 MB) só para ele, sem mexer no sistema.')|tojson }}
+                : {{ _('Não encontrado. Instale com <code>sudo apt install ffmpeg</code> (Linux) ou <code>brew install ffmpeg</code> (macOS) e abra o Cortaí de novo.')|tojson }},
+            baixando: f.total ? fill({{ _('Baixando… {feito} de {total} MB')|tojson }}, { feito: mb(f.baixado), total: mb(f.total) })
+                              : fill({{ _('Baixando… {feito} MB')|tojson }}, { feito: mb(f.baixado) }),
+            instalando: {{ _('Instalando…')|tojson }},
+            erro: (f.erro || failed) + retryHint
         }[f.estado] || '';
-        var fAction = (f.estado === 'faltando' && f.pode_instalar) ? 'Instalar FFmpeg' : (f.estado === 'erro' && f.pode_instalar ? 'Tentar de novo' : null);
+        var fAction = (f.estado === 'faltando' && f.pode_instalar) ? {{ _('Instalar FFmpeg')|tojson }} : (f.estado === 'erro' && f.pode_instalar ? retry : null);
         paint(document.getElementById('prep-ffmpeg'), f, fMsg, fAction);
 
         var mMsg = {
-            pronto: 'Modelo "' + m.nome + '" pronto.',
-            faltando: 'Começando o download…',
-            baixando: 'Baixando o modelo "' + m.nome + '"… ' + mb(m.baixado) + (m.total ? ' de ' + mb(m.total) : '') + ' MB',
-            erro: (m.erro || 'Não deu certo.') + ' Verifique a internet e tente de novo.'
+            pronto: fill({{ _('Modelo "{nome}" pronto.')|tojson }}, { nome: m.nome }),
+            faltando: {{ _('Começando o download…')|tojson }},
+            baixando: m.total ? fill({{ _('Baixando o modelo "{nome}"… {feito} de {total} MB')|tojson }}, { nome: m.nome, feito: mb(m.baixado), total: mb(m.total) })
+                              : fill({{ _('Baixando o modelo "{nome}"… {feito} MB')|tojson }}, { nome: m.nome, feito: mb(m.baixado) }),
+            erro: (m.erro || failed) + retryHint
         }[m.estado] || '';
-        paint(document.getElementById('prep-modelo'), m, mMsg, m.estado === 'erro' ? 'Tentar de novo' : null);
+        paint(document.getElementById('prep-modelo'), m, mMsg, m.estado === 'erro' ? retry : null);
 
         var startBtn = document.getElementById('prepStart'), skip = document.getElementById('prepSkip');
         startBtn.classList.toggle('disabled', !state.pronto);
         startBtn.setAttribute('aria-disabled', String(!state.pronto));
-        startBtn.innerHTML = (state.pronto ? 'Tudo pronto. Começar' : 'Começar') + ' <i class="fas fa-arrow-right" aria-hidden="true"></i>';
+        startBtn.innerHTML = (state.pronto ? {{ _('Tudo pronto. Começar')|tojson }} : {{ _('Começar')|tojson }}) + ' <i class="fas fa-arrow-right" aria-hidden="true"></i>';
         skip.hidden = state.pronto;
     }
 

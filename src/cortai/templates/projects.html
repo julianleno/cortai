@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 
 {% block title %}
-Meus Projetos — Cortaí
+{{ _('Meus Projetos') }} — Cortaí
 {% endblock %}
 
 {% block content %}
 {# status: (rótulo, ícone, estilo do chip) #}
 {% set chips = {
-    'completed': ('Concluído', 'fa-check', 'background: rgba(18, 181, 166, 0.14); color: var(--mar-text);'),
-    'partial': ('Parcial', 'fa-circle-exclamation', ''),
-    'processing': ('Processando', 'fa-spinner fa-spin', ''),
-    'paused': ('Pausado', 'fa-pause', ''),
-    'cancelled': ('Cancelado', 'fa-ban', ''),
-    'failed': ('Falhou', 'fa-triangle-exclamation', ''),
-    'interrupted': ('Interrompido', 'fa-plug', ''),
+    'completed': (_('Concluído'), 'fa-check', 'background: rgba(18, 181, 166, 0.14); color: var(--mar-text);'),
+    'partial': (_('Parcial'), 'fa-circle-exclamation', ''),
+    'processing': (_('Processando'), 'fa-spinner fa-spin', ''),
+    'paused': (_('Pausado'), 'fa-pause', ''),
+    'cancelled': (_('Cancelado'), 'fa-ban', ''),
+    'failed': (_('Falhou'), 'fa-triangle-exclamation', ''),
+    'interrupted': (_('Interrompido'), 'fa-plug', ''),
 } %}
 {% set chip_class = {
     'partial': 'ct-chip-sol',
@@ -25,25 +25,25 @@ Meus Projetos — Cortaí
 <div class="d-flex flex-column gap-4 pt-3">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
-            <h1 class="fw-bold mb-1" style="font-size: 2rem; letter-spacing: -0.03em;">Projetos</h1>
+            <h1 class="fw-bold mb-1" style="font-size: 2rem; letter-spacing: -0.03em;">{{ _('Projetos') }}</h1>
             <p class="mb-0 ct-hint" style="font-size: 0.95rem;">
-                {% if jobs %}{{ jobs|length }} projeto(s). Cada vídeo enviado vira um projeto.{% else %}Cada vídeo enviado vira um projeto.{% endif %}
+                {% if jobs %}{{ _('{n} projeto(s). Cada vídeo enviado vira um projeto.', n=jobs|length) }}{% else %}{{ _('Cada vídeo enviado vira um projeto.') }}{% endif %}
             </p>
         </div>
-        <a href="{{ url_for('index') }}" class="btn btn-caju ct-btn"><i class="fas fa-plus" aria-hidden="true"></i>Novo corte</a>
+        <a href="{{ url_for('index') }}" class="btn btn-caju ct-btn"><i class="fas fa-plus" aria-hidden="true"></i>{{ _('Novo corte') }}</a>
     </div>
 
     {% if not jobs %}
     <section class="ct-section text-center py-5">
         <span class="ct-icon-box mx-auto mb-3"><i class="fas fa-film" aria-hidden="true"></i></span>
-        <h2 class="ct-h2 mb-2">Nenhum projeto ainda</h2>
-        <p class="ct-hint mb-4" style="font-size: 0.95rem;">Envie um vídeo e ele aparece aqui enquanto é processado.</p>
-        <a href="{{ url_for('index') }}" class="btn btn-caju ct-btn">Enviar vídeo</a>
+        <h2 class="ct-h2 mb-2">{{ _('Nenhum projeto ainda') }}</h2>
+        <p class="ct-hint mb-4" style="font-size: 0.95rem;">{{ _('Envie um vídeo e ele aparece aqui enquanto é processado.') }}</p>
+        <a href="{{ url_for('index') }}" class="btn btn-caju ct-btn">{{ _('Enviar vídeo') }}</a>
     </section>
     {% else %}
     <div class="row g-4">
         {% for job in jobs %}
-        {% set label, icon, chip_style = chips.get(job.status, ('Na fila', 'fa-clock', '')) %}
+        {% set label, icon, chip_style = chips.get(job.status, (_('Na fila'), 'fa-clock', '')) %}
         {% set is_file = 'file://' in job.url %}
         <div class="col-md-6 col-xl-4">
             <article class="ct-clip">
@@ -52,7 +52,7 @@ Meus Projetos — Cortaí
                         <span class="ct-chip {{ chip_class.get(job.status, 'ct-chip-muted') }}" style="{{ chip_style }}">
                             <i class="fas {{ icon }}" aria-hidden="true"></i>{{ label }}
                         </span>
-                        <span class="ct-hint"><i class="fas fa-scissors me-1" aria-hidden="true"></i>{{ job.clips|length }} clipe(s)</span>
+                        <span class="ct-hint"><i class="fas fa-scissors me-1" aria-hidden="true"></i>{{ _('{n} clipe(s)', n=job.clips|length) }}</span>
                     </div>
 
                     <h2 class="mb-0 fw-bold text-truncate" style="font-size: 1.05rem; line-height: 1.35;" title="{{ job.url }}">
@@ -63,11 +63,11 @@ Meus Projetos — Cortaí
                         {% endif %}
                     </h2>
 
-                    <p class="mb-0 ct-hint">Clipes de {{ job.start_time }} a {{ job.end_time }} s</p>
+                    <p class="mb-0 ct-hint">{{ _('Clipes de {inicio} a {fim} s', inicio=job.start_time, fim=job.end_time) }}</p>
 
                     {% if job.status in ('processing', 'paused') %}
                     <div class="d-flex align-items-center gap-3">
-                        <div class="flex-grow-1" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ job.progress }}"
+                        <div class="flex-grow-1" role="progressbar" aria-label="{{ _('Progresso') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ job.progress }}"
                              style="height: 6px; border-radius: 3px; background: var(--border-dark); overflow: hidden;">
                             <div style="width: {{ job.progress }}%; height: 100%; border-radius: 3px; background: var(--caju);"></div>
                         </div>
@@ -76,23 +76,24 @@ Meus Projetos — Cortaí
                     {% endif %}
 
                     <div class="d-flex flex-wrap gap-2 mt-auto pt-3" style="border-top: 1px solid var(--border-dark);">
-                        <a href="{{ url_for('status', job_id=job.id) }}" class="btn {{ 'btn-caju' if job.status in ('completed', 'partial') else 'btn-outline-cortai' }} ct-btn">Ver clipes</a>
+                        <a href="{{ url_for('status', job_id=job.id) }}" class="btn {{ 'btn-caju' if job.status in ('completed', 'partial') else 'btn-outline-cortai' }} ct-btn">{{ _('Ver clipes') }}</a>
                         {% if job.status == 'processing' %}
                         <form method="POST" action="{{ url_for('pause_job', job_id=job.id) }}" class="d-inline">
-                            <button type="submit" class="btn btn-outline-cortai ct-btn"><i class="fas fa-pause" aria-hidden="true"></i>Pausar</button>
+                            <button type="submit" class="btn btn-outline-cortai ct-btn"><i class="fas fa-pause" aria-hidden="true"></i>{{ _('Pausar') }}</button>
                         </form>
                         {% elif job.status == 'paused' %}
                         <form method="POST" action="{{ url_for('resume_job', job_id=job.id) }}" class="d-inline">
-                            <button type="submit" class="btn btn-outline-cortai ct-btn"><i class="fas fa-play" aria-hidden="true"></i>Retomar</button>
+                            <button type="submit" class="btn btn-outline-cortai ct-btn"><i class="fas fa-play" aria-hidden="true"></i>{{ _('Retomar') }}</button>
                         </form>
                         {% endif %}
+                        {# aspas simples no atributo: o tojson gera aspas duplas (e escapa as simples) #}
                         {% if job.status in ('queued', 'processing', 'paused') %}
-                        <form method="POST" action="{{ url_for('cancel_job', job_id=job.id) }}" class="d-inline ms-auto" onsubmit="return confirm('Cancelar este projeto? Ele continua no histórico.');">
-                            <button type="submit" class="btn ct-btn text-danger-emphasis" style="border: 1px solid var(--border-dark); border-radius: var(--radius-md);">Cancelar</button>
+                        <form method="POST" action="{{ url_for('cancel_job', job_id=job.id) }}" class="d-inline ms-auto" onsubmit='return confirm({{ _("Cancelar este projeto? Ele continua no histórico.")|tojson }});'>
+                            <button type="submit" class="btn ct-btn text-danger-emphasis" style="border: 1px solid var(--border-dark); border-radius: var(--radius-md);">{{ _('Cancelar') }}</button>
                         </form>
                         {% else %}
-                        <form method="POST" action="{{ url_for('delete_job_route', job_id=job.id) }}" class="d-inline ms-auto" onsubmit="return confirm('Deseja realmente excluir este projeto?');">
-                            <button type="submit" class="btn ct-btn text-danger-emphasis" style="border: 1px solid var(--border-dark); border-radius: var(--radius-md);" aria-label="Excluir projeto" title="Excluir projeto"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                        <form method="POST" action="{{ url_for('delete_job_route', job_id=job.id) }}" class="d-inline ms-auto" onsubmit='return confirm({{ _("Deseja realmente excluir este projeto?")|tojson }});'>
+                            <button type="submit" class="btn ct-btn text-danger-emphasis" style="border: 1px solid var(--border-dark); border-radius: var(--radius-md);" aria-label="{{ _('Excluir projeto') }}" title="{{ _('Excluir projeto') }}"><i class="fas fa-trash" aria-hidden="true"></i></button>
                         </form>
                         {% endif %}
                     </div>

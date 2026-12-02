@@ -1,54 +1,54 @@
 {% extends "base.html" %}
 
 {% block title %}
-{{ 'Editar template' if template else 'Novo template' }} — Cortaí
+{{ _('Editar template') if template else _('Novo template') }} — Cortaí
 {% endblock %}
 
 {% block content %}
 {# Mesmos nomes e desenhos de enquadramento da tela Novo corte (index.html): [x, y, largura, altura, raio, cor] numa moldura 30x46 #}
 {% set layout_info = {
-    'auto': ('Segue o rosto', 'Centraliza quem fala', [8, 9, 14, 14, 7, '#FF6A2B'], [4, 27, 22, 19, 8, '#4A4A54']),
-    'active_speaker': ('Ativo por fala', 'Troca de rosto pela voz', [2, 8, 12, 12, 6, '#FF6A2B'], [16, 26, 12, 12, 6, '#4A4A54']),
-    'card_frame': ('Card social', 'Vídeo inteiro num card', [3, 16, 24, 15, 3, '#FF6A2B'], [3, 9, 16, 3, 2, '#4A4A54']),
-    'header_footer_frame': ('Editorial', 'Título no topo, marca embaixo', [0, 15, 30, 16, 0, '#FF6A2B'], [0, 0, 30, 9, 0, '#4A4A54']),
-    'blurred_background': ('Fundo desfocado', 'Vídeo inteiro, fundo borrado', [0, 0, 30, 46, 0, '#2E2E35'], [0, 15, 30, 16, 0, '#FF6A2B']),
-    'all_faces': ('Todos os rostos', 'Empilha quem aparece', [3, 4, 24, 18, 4, '#FF6A2B'], [3, 24, 24, 18, 4, '#FF6A2B']),
-    'center': ('Crop central', 'Recorte fixo no meio', [6, 0, 18, 46, 0, '#FF6A2B'], None),
+    'auto': (_('Segue o rosto'), _('Centraliza quem fala'), [8, 9, 14, 14, 7, '#FF6A2B'], [4, 27, 22, 19, 8, '#4A4A54']),
+    'active_speaker': (_('Ativo por fala'), _('Troca de rosto pela voz'), [2, 8, 12, 12, 6, '#FF6A2B'], [16, 26, 12, 12, 6, '#4A4A54']),
+    'card_frame': (_('Card social'), _('Vídeo inteiro num card'), [3, 16, 24, 15, 3, '#FF6A2B'], [3, 9, 16, 3, 2, '#4A4A54']),
+    'header_footer_frame': ('Editorial', _('Título no topo, marca embaixo'), [0, 15, 30, 16, 0, '#FF6A2B'], [0, 0, 30, 9, 0, '#4A4A54']),
+    'blurred_background': (_('Fundo desfocado'), _('Vídeo inteiro, fundo borrado'), [0, 0, 30, 46, 0, '#2E2E35'], [0, 15, 30, 16, 0, '#FF6A2B']),
+    'all_faces': (_('Todos os rostos'), _('Empilha quem aparece'), [3, 4, 24, 18, 4, '#FF6A2B'], [3, 24, 24, 18, 4, '#FF6A2B']),
+    'center': (_('Crop central'), _('Recorte fixo no meio'), [6, 0, 18, 46, 0, '#FF6A2B'], None),
 } %}
 {% set layout_order = ['auto', 'active_speaker', 'card_frame', 'header_footer_frame', 'blurred_background', 'all_faces', 'center'] %}
 {% set positions = [
-    ('top-left', 'Topo, à esquerda'),
-    ('top-right', 'Topo, à direita'),
-    ('bottom-left', 'Rodapé, à esquerda'),
-    ('bottom-right', 'Rodapé, à direita'),
-    ('center', 'Centro'),
+    ('top-left', _('Topo, à esquerda')),
+    ('top-right', _('Topo, à direita')),
+    ('bottom-left', _('Rodapé, à esquerda')),
+    ('bottom-right', _('Rodapé, à direita')),
+    ('center', _('Centro')),
 ] %}
 
 <form method="POST" id="templateForm" class="d-flex flex-column gap-3 pt-3 mx-auto" style="max-width: 920px;">
     <div class="mb-2">
-        <nav aria-label="Trilha" class="ct-hint mb-2" style="font-size: 0.875rem;">
-            <a href="{{ url_for('templates_list') }}" style="color: var(--text-muted);">Templates</a> / {{ 'Editar' if template else 'Novo' }}
+        <nav aria-label="{{ _('Trilha') }}" class="ct-hint mb-2" style="font-size: 0.875rem;">
+            <a href="{{ url_for('templates_list') }}" style="color: var(--text-muted);">Templates</a> / {{ _('Editar') if template else _('Novo') }}
         </nav>
-        <h1 class="fw-bold mb-1" style="font-size: 2rem; letter-spacing: -0.03em;">{{ 'Editar template' if template else 'Novo template' }}</h1>
-        <p class="mb-0 ct-hint" style="font-size: 0.95rem;">Escolha uma vez e use em todos os cortes do canal.</p>
+        <h1 class="fw-bold mb-1" style="font-size: 2rem; letter-spacing: -0.03em;">{{ _('Editar template') if template else _('Novo template') }}</h1>
+        <p class="mb-0 ct-hint" style="font-size: 0.95rem;">{{ _('Escolha uma vez e use em todos os cortes do canal.') }}</p>
     </div>
 
     <!-- 1. Nome -->
     <section class="ct-section" aria-labelledby="s-nome">
         <div class="ct-section-head">
             <span class="ct-step">1</span>
-            <h2 class="ct-h2" id="s-nome">Nome</h2>
+            <h2 class="ct-h2" id="s-nome">{{ _('Nome') }}</h2>
         </div>
-        <label for="name" class="ct-label">Nome do template</label>
+        <label for="name" class="ct-label">{{ _('Nome do template') }}</label>
         <input type="text" class="ct-field" id="name" name="name" required
-               placeholder="Ex.: Canal Principal Shorts" value="{{ template.name if template else '' }}">
+               placeholder="{{ _('Ex.: Canal Principal Shorts') }}" value="{{ template.name if template else '' }}">
     </section>
 
     <!-- 2. Enquadramento -->
     <section class="ct-section" aria-labelledby="s-enq">
         <div class="ct-section-head">
             <span class="ct-step">2</span>
-            <h2 class="ct-h2" id="s-enq">Enquadramento</h2>
+            <h2 class="ct-h2" id="s-enq">{{ _('Enquadramento') }}</h2>
         </div>
         <div class="ct-grid" role="radiogroup" aria-labelledby="s-enq">
             {% for key in layout_order + (layouts|reject('in', layout_order)|list) if key in layouts %}
@@ -71,23 +71,23 @@
     <section class="ct-section" aria-labelledby="s-leg">
         <div class="ct-section-head">
             <span class="ct-step">3</span>
-            <h2 class="ct-h2" id="s-leg">Legenda</h2>
+            <h2 class="ct-h2" id="s-leg">{{ _('Legenda') }}</h2>
         </div>
-        <span class="ct-label" id="caption-style-label">Estilo da legenda</span>
+        <span class="ct-label" id="caption-style-label">{{ _('Estilo da legenda') }}</span>
         <div class="ct-grid ct-grid-caps mb-3" role="radiogroup" aria-labelledby="caption-style-label">
             {% for preset_key, preset_info in caption_presets_metadata.items() if preset_key in caption_presets %}
             <div>
                 <input type="radio" class="ct-opt-input" name="caption_preset" id="preset-radio-{{ preset_key }}" value="{{ preset_key }}" {{ 'checked' if cfg.caption_preset == preset_key }} autocomplete="off">
-                <label class="ct-opt ct-opt-col" for="preset-radio-{{ preset_key }}" title="{{ preset_info.description }}">
-                    <span class="ct-cap" aria-hidden="true"><span class="ct-cap-text" style="{{ preset_info.css }}">{{ preset_info.sample|safe }}</span></span>
-                    <span class="ct-opt-title px-1" style="font-size: 0.875rem; font-weight: 600;">{{ preset_info.label }}</span>
+                <label class="ct-opt ct-opt-col" for="preset-radio-{{ preset_key }}" title="{{ _(preset_info.description) }}">
+                    <span class="ct-cap" aria-hidden="true"><span class="ct-cap-text" style="{{ preset_info.css }}">{{ _(preset_info.sample)|safe }}</span></span>
+                    <span class="ct-opt-title px-1" style="font-size: 0.875rem; font-weight: 600;">{{ _(preset_info.label) }}</span>
                 </label>
             </div>
             {% endfor %}
         </div>
         <div class="row g-3">
             <div class="col-md-6">
-                <label for="caption_font" class="ct-label">Fonte</label>
+                <label for="caption_font" class="ct-label">{{ _('Fonte') }}</label>
                 <select class="ct-field" id="caption_font" name="caption_font" onchange="updateCaptionFont()">
                     {% for font in caption_fonts %}
                     <option value="{{ font }}" {{ 'selected' if cfg.caption_font == font }}>{{ font }}</option>
@@ -95,12 +95,12 @@
                 </select>
             </div>
             <div class="col-md-6">
-                <span class="ct-label" id="casing-label">Capitalização</span>
+                <span class="ct-label" id="casing-label">{{ _('Capitalização') }}</span>
                 <div class="ct-seg" role="radiogroup" aria-labelledby="casing-label">
                     <input type="radio" class="ct-opt-input" name="casing_mode" id="casing_uppercase" value="uppercase" {{ 'checked' if cfg.casing_mode not in ('titlecase', 'first_letter') }} autocomplete="off">
-                    <label for="casing_uppercase">CAIXA-ALTA</label>
+                    <label for="casing_uppercase">{{ _('CAIXA-ALTA') }}</label>
                     <input type="radio" class="ct-opt-input" name="casing_mode" id="casing_titlecase" value="titlecase" {{ 'checked' if cfg.casing_mode in ('titlecase', 'first_letter') }} autocomplete="off">
-                    <label for="casing_titlecase">Título Gramatical</label>
+                    <label for="casing_titlecase">{{ _('Título Gramatical') }}</label>
                 </div>
             </div>
         </div>
@@ -110,21 +110,21 @@
     <section class="ct-section" aria-labelledby="s-marca">
         <div class="ct-section-head">
             <span class="ct-step">4</span>
-            <h2 class="ct-h2" id="s-marca">Marca d'água</h2>
+            <h2 class="ct-h2" id="s-marca">{{ _("Marca d'água") }}</h2>
         </div>
         <div class="row g-3">
             <div class="col-12">
-                <span class="ct-label" id="watermark-label">Marca d'água no vídeo</span>
+                <span class="ct-label" id="watermark-label">{{ _("Marca d'água no vídeo") }}</span>
                 {# a rota liga a marca só quando watermark_enabled == 'on' #}
                 <div class="ct-seg" role="radiogroup" aria-labelledby="watermark-label" style="max-width: 420px;">
                     <input type="radio" class="ct-opt-input" name="watermark_enabled" id="watermark_disabled" value="off" {{ 'checked' if not cfg.watermark.enabled }} autocomplete="off">
-                    <label for="watermark_disabled">Desligada</label>
+                    <label for="watermark_disabled">{{ _('Desligada') }}</label>
                     <input type="radio" class="ct-opt-input" name="watermark_enabled" id="watermark_enabled" value="on" {{ 'checked' if cfg.watermark.enabled }} autocomplete="off">
-                    <label for="watermark_enabled">Ligada</label>
+                    <label for="watermark_enabled">{{ _('Ligada') }}</label>
                 </div>
             </div>
             <div class="col-md-6">
-                <label for="watermark_position" class="ct-label">Posição</label>
+                <label for="watermark_position" class="ct-label">{{ _('Posição') }}</label>
                 <select class="ct-field" id="watermark_position" name="watermark_position">
                     {% for value, label in positions %}
                     <option value="{{ value }}" {{ 'selected' if cfg.watermark.position == value }}>{{ label }}</option>
@@ -132,17 +132,17 @@
                 </select>
             </div>
             <div class="col-md-6">
-                <label for="watermark_opacity" class="ct-label">Opacidade</label>
+                <label for="watermark_opacity" class="ct-label">{{ _('Opacidade') }}</label>
                 <input type="number" class="ct-field" id="watermark_opacity" name="watermark_opacity"
                        step="0.1" min="0.1" max="1.0" value="{{ cfg.watermark.opacity }}" aria-describedby="watermark_opacity_help">
-                <div class="ct-hint mt-1" id="watermark_opacity_help">De 0.1 (quase invisível) a 1.0 (sólida)</div>
+                <div class="ct-hint mt-1" id="watermark_opacity_help">{{ _('De 0.1 (quase invisível) a 1.0 (sólida)') }}</div>
             </div>
         </div>
     </section>
 
     <div class="d-flex flex-wrap justify-content-end gap-2 pt-2">
-        <a href="{{ url_for('templates_list') }}" class="btn btn-outline-cortai ct-btn">Cancelar</a>
-        <button type="submit" class="btn btn-caju ct-btn px-4"><i class="fas fa-check" aria-hidden="true"></i>Salvar template</button>
+        <a href="{{ url_for('templates_list') }}" class="btn btn-outline-cortai ct-btn">{{ _('Cancelar') }}</a>
+        <button type="submit" class="btn btn-caju ct-btn px-4"><i class="fas fa-check" aria-hidden="true"></i>{{ _('Salvar template') }}</button>
     </div>
 </form>
 {% endblock %}

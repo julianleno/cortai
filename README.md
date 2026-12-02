@@ -291,6 +291,7 @@ Criado por Julian Leno. Siga [@lenofaz no X](https://x.com/lenofaz).
 Obrigado a cada pessoa que deixou o Cortaí melhor:
 
 - [@MarioZhang420](https://github.com/MarioZhang420): guia do Deno para os downloads do YouTube ([#8](https://github.com/julianleno/cortai/pull/8)), a primeira contribuição da comunidade.
+- [@m94azm](https://github.com/m94azm): nome certo de todos os estilos de legenda na lista de templates ([#12](https://github.com/julianleno/cortai/pull/12)).
 
 Teve um PR aceito? Seu nome entra nesta lista.
 

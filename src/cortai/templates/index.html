@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 
 {% block title %}
-Novo corte — Cortaí
+{{ _('Novo corte') }} — Cortaí
 {% endblock %}
 
 {% block content %}
 {# Desenho de cada enquadramento: [x, y, largura, altura, raio, cor] da forma principal e da secundária (opcional), numa moldura 30x46 #}
 {% set layouts = [
-    ('auto', 'Segue o rosto', 'Centraliza quem fala', [8, 9, 14, 14, 7, '#FF6A2B'], [4, 27, 22, 19, 8, '#4A4A54']),
-    ('active_speaker', 'Ativo por fala', 'Troca de rosto pela voz', [2, 8, 12, 12, 6, '#FF6A2B'], [16, 26, 12, 12, 6, '#4A4A54']),
-    ('card_frame', 'Card social', 'Vídeo inteiro num card', [3, 16, 24, 15, 3, '#FF6A2B'], [3, 9, 16, 3, 2, '#4A4A54']),
-    ('header_footer_frame', 'Editorial', 'Título no topo, marca embaixo', [0, 15, 30, 16, 0, '#FF6A2B'], [0, 0, 30, 9, 0, '#4A4A54']),
-    ('blurred_background', 'Fundo desfocado', 'Vídeo inteiro, fundo borrado', [0, 0, 30, 46, 0, '#2E2E35'], [0, 15, 30, 16, 0, '#FF6A2B']),
-    ('center', 'Crop central', 'Recorte fixo no meio', [6, 0, 18, 46, 0, '#FF6A2B'], None),
+    ('auto', _('Segue o rosto'), _('Centraliza quem fala'), [8, 9, 14, 14, 7, '#FF6A2B'], [4, 27, 22, 19, 8, '#4A4A54']),
+    ('active_speaker', _('Ativo por fala'), _('Troca de rosto pela voz'), [2, 8, 12, 12, 6, '#FF6A2B'], [16, 26, 12, 12, 6, '#4A4A54']),
+    ('card_frame', _('Card social'), _('Vídeo inteiro num card'), [3, 16, 24, 15, 3, '#FF6A2B'], [3, 9, 16, 3, 2, '#4A4A54']),
+    ('header_footer_frame', _('Editorial'), _('Título no topo, marca embaixo'), [0, 15, 30, 16, 0, '#FF6A2B'], [0, 0, 30, 9, 0, '#4A4A54']),
+    ('blurred_background', _('Fundo desfocado'), _('Vídeo inteiro, fundo borrado'), [0, 0, 30, 46, 0, '#2E2E35'], [0, 15, 30, 16, 0, '#FF6A2B']),
+    ('center', _('Crop central'), _('Recorte fixo no meio'), [6, 0, 18, 46, 0, '#FF6A2B'], None),
 ] %}
-{% set steps = ['Vídeos', 'Formato', 'Enquadramento', 'Legenda', 'Ajustes'] %}
+{% set steps = [_('Vídeos'), _('Formato'), _('Enquadramento'), _('Legenda'), _('Ajustes')] %}
 
 <form method="POST" action="{{ url_for('submit') }}" enctype="multipart/form-data" id="newCutForm" novalidate>
 <div class="text-center pt-1 mb-3">
-    <h1 class="fw-bold mb-0" style="font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.1; letter-spacing: -0.03em;">Do vídeo longo ao corte pronto.</h1>
+    <h1 class="fw-bold mb-0" style="font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.1; letter-spacing: -0.03em;">{{ _('Do vídeo longo ao corte pronto.') }}</h1>
 </div>
 
-<nav aria-label="Etapas do novo corte" class="mb-3">
+<nav aria-label="{{ _('Etapas do novo corte') }}" class="mb-3">
     <ol class="ct-stepper" id="stepper">
         {% for label in steps %}
         <li>
@@ -39,36 +39,36 @@ Novo corte — Cortaí
             <!-- 1. Vídeos -->
             <section class="ct-pane" data-step="0" aria-labelledby="s-videos">
                 <div class="ct-section-head">
-                    <h2 class="ct-h2" id="s-videos" tabindex="-1">Quais vídeos vamos cortar?</h2>
-                    <span class="ct-hint ms-auto">até 10 por lote</span>
+                    <h2 class="ct-h2" id="s-videos" tabindex="-1">{{ _('Quais vídeos vamos cortar?') }}</h2>
+                    <span class="ct-hint ms-auto">{{ _('até 10 por lote') }}</span>
                 </div>
-                <div class="ct-seg mb-3" role="radiogroup" aria-label="Origem do vídeo">
+                <div class="ct-seg mb-3" role="radiogroup" aria-label="{{ _('Origem do vídeo') }}">
                     <input type="radio" class="ct-opt-input" name="input_source" id="source_youtube" value="youtube" checked autocomplete="off" onchange="toggleSourceInput()">
-                    <label for="source_youtube"><i class="fab fa-youtube" aria-hidden="true"></i>Links do YouTube</label>
+                    <label for="source_youtube"><i class="fab fa-youtube" aria-hidden="true"></i>{{ _('Links do YouTube') }}</label>
                     <input type="radio" class="ct-opt-input" name="input_source" id="source_file" value="file" autocomplete="off" onchange="toggleSourceInput()">
-                    <label for="source_file"><i class="fas fa-file-video" aria-hidden="true"></i>Arquivos do computador</label>
+                    <label for="source_file"><i class="fas fa-file-video" aria-hidden="true"></i>{{ _('Arquivos do computador') }}</label>
                 </div>
                 <div id="youtube_container">
-                    <label for="urls" class="ct-label">Links do YouTube, um por linha</label>
+                    <label for="urls" class="ct-label">{{ _('Links do YouTube, um por linha') }}</label>
                     <textarea class="ct-field" id="urls" name="urls" rows="4" style="resize: vertical; line-height: 1.6;"
                               placeholder="https://www.youtube.com/watch?v=…&#10;https://youtu.be/…"></textarea>
-                    <div class="ct-hint mt-2">Cada link vira um projeto separado.</div>
+                    <div class="ct-hint mt-2">{{ _('Cada link vira um projeto separado.') }}</div>
                 </div>
                 <div id="file_container" style="display: none;">
                     <div class="ct-drop">
                         <span class="ct-icon-box"><i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i></span>
                         <span class="d-flex flex-column">
-                            <label for="video_files" class="fw-bold mb-0" id="file_label">Solte vídeos aqui ou clique para escolher</label>
-                            <span class="ct-hint" style="font-size: 0.875rem;">.mp4, .mkv, .mov, .avi ou .webm · processado no seu computador</span>
+                            <label for="video_files" class="fw-bold mb-0" id="file_label">{{ _('Solte vídeos aqui ou clique para escolher') }}</label>
+                            <span class="ct-hint" style="font-size: 0.875rem;">{{ _('.mp4, .mkv, .mov, .avi ou .webm · processado no seu computador') }}</span>
                         </span>
                         <input type="file" id="video_files" name="video_files" accept=".mp4,.mkv,.mov,.avi,.webm" multiple onchange="updateFileLabel(this)">
                     </div>
                 </div>
                 {% if templates %}
                 <div class="mt-3">
-                    <label for="template_id" class="ct-label">Template do canal (opcional)</label>
+                    <label for="template_id" class="ct-label">{{ _('Template do canal (opcional)') }}</label>
                     <select class="ct-field" id="template_id" name="template_id">
-                        <option value="" selected>Nenhum</option>
+                        <option value="" selected>{{ _('Nenhum') }}</option>
                         {% for tpl in templates %}
                         <option value="{{ tpl.id }}">{{ tpl.name }}</option>
                         {% endfor %}
@@ -80,21 +80,21 @@ Novo corte — Cortaí
             <!-- 2. Formato -->
             <section class="ct-pane" data-step="1" aria-labelledby="s-formato" hidden>
                 <div class="ct-section-head">
-                    <h2 class="ct-h2" id="s-formato" tabindex="-1">Em que formato?</h2>
+                    <h2 class="ct-h2" id="s-formato" tabindex="-1">{{ _('Em que formato?') }}</h2>
                 </div>
                 <div class="ct-grid" role="radiogroup" aria-labelledby="s-formato" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));">
                     <div>
                         <input type="radio" class="ct-opt-input" name="aspect_ratio" id="ratio_9_16" value="9:16" data-label="Vertical 9:16" checked autocomplete="off" onchange="toggleAspectRatioLimits()">
                         <label class="ct-opt" for="ratio_9_16">
                             <span class="ct-ratio" aria-hidden="true"><span style="width: 26px; height: 46px;"></span></span>
-                            <span><span class="ct-opt-title">Vertical 9:16</span><span class="ct-opt-sub">Até 60 s · Shorts, TikTok, Reels</span></span>
+                            <span><span class="ct-opt-title">Vertical 9:16</span><span class="ct-opt-sub">{{ _('Até 60 s · Shorts, TikTok, Reels') }}</span></span>
                         </label>
                     </div>
                     <div>
                         <input type="radio" class="ct-opt-input" name="aspect_ratio" id="ratio_16_9" value="16:9" data-label="Horizontal 16:9" autocomplete="off" onchange="toggleAspectRatioLimits()">
                         <label class="ct-opt" for="ratio_16_9">
                             <span class="ct-ratio" aria-hidden="true"><span style="width: 52px; height: 30px;"></span></span>
-                            <span><span class="ct-opt-title">Horizontal 16:9</span><span class="ct-opt-sub">Até 5 min · YouTube, podcasts</span></span>
+                            <span><span class="ct-opt-title">Horizontal 16:9</span><span class="ct-opt-sub">{{ _('Até 5 min · YouTube, podcasts') }}</span></span>
                         </label>
                     </div>
                 </div>
@@ -103,7 +103,7 @@ Novo corte — Cortaí
             <!-- 3. Enquadramento -->
             <section class="ct-pane" data-step="2" aria-labelledby="s-enq" hidden>
                 <div class="ct-section-head">
-                    <h2 class="ct-h2" id="s-enq" tabindex="-1">Como enquadrar?</h2>
+                    <h2 class="ct-h2" id="s-enq" tabindex="-1">{{ _('Como enquadrar?') }}</h2>
                 </div>
                 <div class="ct-grid" role="radiogroup" aria-labelledby="s-enq">
                     {% for key, title, sub, a, b in layouts %}
@@ -124,28 +124,28 @@ Novo corte — Cortaí
             <!-- 4. Legenda -->
             <section class="ct-pane" data-step="3" aria-labelledby="s-leg" hidden>
                 <div class="ct-section-head flex-wrap">
-                    <h2 class="ct-h2 me-auto" id="s-leg" tabindex="-1">Qual legenda?</h2>
-                    <label for="caption_font" class="visually-hidden">Fonte</label>
+                    <h2 class="ct-h2 me-auto" id="s-leg" tabindex="-1">{{ _('Qual legenda?') }}</h2>
+                    <label for="caption_font" class="visually-hidden">{{ _('Fonte') }}</label>
                     <select class="ct-field" id="caption_font" name="caption_font" onchange="updateCaptionFont()" style="width: auto; min-width: 170px;">
                         {% for font in caption_fonts %}
                         <option value="{{ font }}" {{ 'selected' if font == 'Montserrat' }}>{{ font }}</option>
                         {% endfor %}
                     </select>
-                    <div class="ct-seg" role="radiogroup" aria-label="Capitalização" style="min-width: 300px;">
+                    <div class="ct-seg" role="radiogroup" aria-label="{{ _('Capitalização') }}" style="min-width: 300px;">
                         <input type="radio" class="ct-opt-input" name="casing_mode" id="casing_uppercase" value="uppercase" checked autocomplete="off">
-                        <label for="casing_uppercase">CAIXA-ALTA</label>
+                        <label for="casing_uppercase">{{ _('CAIXA-ALTA') }}</label>
                         <input type="radio" class="ct-opt-input" name="casing_mode" id="casing_titlecase" value="titlecase" autocomplete="off">
-                        <label for="casing_titlecase">Título Gramatical</label>
+                        <label for="casing_titlecase">{{ _('Título Gramatical') }}</label>
                     </div>
                 </div>
-                <span class="visually-hidden" id="caption-style-label">Estilo da legenda</span>
+                <span class="visually-hidden" id="caption-style-label">{{ _('Estilo da legenda') }}</span>
                 <div class="ct-grid ct-grid-caps" role="radiogroup" aria-labelledby="caption-style-label">
                     {% for preset_key, preset_info in caption_presets.items() %}
                     <div>
-                        <input type="radio" class="ct-opt-input" name="caption_preset" id="preset-radio-{{ preset_key }}" value="{{ preset_key }}" data-label="{{ preset_info.label }}" {{ 'checked' if loop.first }} autocomplete="off">
-                        <label class="ct-opt ct-opt-col" for="preset-radio-{{ preset_key }}" title="{{ preset_info.description }}">
+                        <input type="radio" class="ct-opt-input" name="caption_preset" id="preset-radio-{{ preset_key }}" value="{{ preset_key }}" data-label="{{ _(preset_info.label) }}" {{ 'checked' if loop.first }} autocomplete="off">
+                        <label class="ct-opt ct-opt-col" for="preset-radio-{{ preset_key }}" title="{{ _(preset_info.description) }}">
                             <span class="ct-cap" aria-hidden="true"><span class="ct-cap-text" style="{{ preset_info.css }}">{{ preset_info.sample|safe }}</span></span>
-                            <span class="ct-opt-title ct-cap-label">{{ preset_info.label }}</span>
+                            <span class="ct-opt-title ct-cap-label">{{ _(preset_info.label) }}</span>
                         </label>
                     </div>
                     {% endfor %}
@@ -155,35 +155,35 @@ Novo corte — Cortaí
             <!-- 5. Ajustes -->
             <section class="ct-pane" data-step="4" aria-labelledby="s-adj" hidden>
                 <div class="ct-section-head">
-                    <h2 class="ct-h2" id="s-adj" tabindex="-1">Últimos ajustes</h2>
-                    <span class="ct-hint ms-auto">pode deixar como está</span>
+                    <h2 class="ct-h2" id="s-adj" tabindex="-1">{{ _('Últimos ajustes') }}</h2>
+                    <span class="ct-hint ms-auto">{{ _('pode deixar como está') }}</span>
                 </div>
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <label for="num_clips" class="ct-label">Quantidade de clipes</label>
+                        <label for="num_clips" class="ct-label">{{ _('Quantidade de clipes') }}</label>
                         <input type="number" class="ct-field" id="num_clips" name="num_clips" min="1" max="10" value="3" step="1">
                     </div>
                     <div class="col-md-4">
-                        <label for="min_duration" class="ct-label">Duração mínima (s)</label>
+                        <label for="min_duration" class="ct-label">{{ _('Duração mínima (s)') }}</label>
                         <input type="number" class="ct-field" id="min_duration" name="min_duration" min="1" value="15" step="1">
                     </div>
                     <div class="col-md-4">
-                        <label for="max_duration" class="ct-label">Duração máxima (s)</label>
+                        <label for="max_duration" class="ct-label">{{ _('Duração máxima (s)') }}</label>
                         <input type="number" class="ct-field" id="max_duration" name="max_duration" min="1" max="60" value="60" step="1" aria-describedby="max_duration_help">
-                        <div class="ct-hint mt-1" id="max_duration_help">Até 60 s no formato vertical 9:16</div>
+                        <div class="ct-hint mt-1" id="max_duration_help">{{ _('Até 60 s no formato vertical 9:16') }}</div>
                     </div>
                     <div class="col-md-4">
-                        <label for="language" class="ct-label">Idioma da fala</label>
+                        <label for="language" class="ct-label">{{ _('Idioma da fala') }}</label>
                         <select class="ct-field" id="language" name="language">
-                            <option value="" selected>Detectar automaticamente</option>
-                            <option value="pt">Português</option>
-                            <option value="en">Inglês</option>
-                            <option value="es">Espanhol</option>
+                            <option value="" selected>{{ _('Detectar automaticamente') }}</option>
+                            <option value="pt">{{ _('Português') }}</option>
+                            <option value="en">{{ _('Inglês') }}</option>
+                            <option value="es">{{ _('Espanhol') }}</option>
                         </select>
                     </div>
                     <div class="col-md-8">
-                        <label for="vocabulary" class="ct-label">Vocabulário (nomes e siglas que a legenda deve acertar)</label>
-                        <input type="text" class="ct-field" id="vocabulary" name="vocabulary" placeholder="Separe por vírgula: ANAC, VOEPASS…">
+                        <label for="vocabulary" class="ct-label">{{ _('Vocabulário (nomes e siglas que a legenda deve acertar)') }}</label>
+                        <input type="text" class="ct-field" id="vocabulary" name="vocabulary" placeholder="{{ _('Separe por vírgula: ANAC, VOEPASS…') }}">
                         <div class="d-flex flex-wrap gap-2 mt-2">
                             {% for term in ['ANAC', 'VOEPASS', 'Cortaí', 'IA', 'YouTube', 'ChatGPT'] %}
                             <button type="button" class="ct-chip-btn" onclick="addVocabTerm('{{ term }}')">+ {{ term }}</button>
@@ -194,34 +194,34 @@ Novo corte — Cortaí
             </section>
 
             <div class="ct-wizard-nav">
-                <button type="button" class="btn btn-outline-cortai ct-btn" id="btnBack"><i class="fas fa-arrow-left" aria-hidden="true"></i>Voltar</button>
-                <span class="ct-hint" id="stepCount" aria-live="polite">Etapa 1 de 5</span>
-                <button type="button" class="btn btn-caju ct-btn" id="btnNext">Continuar <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-outline-cortai ct-btn" id="btnBack"><i class="fas fa-arrow-left" aria-hidden="true"></i>{{ _('Voltar') }}</button>
+                <span class="ct-hint" id="stepCount" aria-live="polite">{{ _('Etapa {n} de {total}', n=1, total=5) }}</span>
+                <button type="button" class="btn btn-caju ct-btn" id="btnNext">{{ _('Continuar') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
             </div>
         </div>
     </div>
 
     <!-- Resumo -->
-    <aside class="col-lg-3" aria-label="Resumo">
+    <aside class="col-lg-3" aria-label="{{ _('Resumo') }}">
         <div class="ct-sticky d-flex flex-column gap-3">
             <div class="ct-section ct-summary d-flex flex-column gap-3">
-                <h2 class="ct-h2" style="font-size: 1.125rem;">Resumo</h2>
+                <h2 class="ct-h2" style="font-size: 1.125rem;">{{ _('Resumo') }}</h2>
                 <dl>
-                    <div><dt>Formato</dt><dd id="sum-format">Vertical 9:16</dd></div>
-                    <div><dt>Enquadramento</dt><dd id="sum-layout">Segue o rosto</dd></div>
-                    <div><dt>Legenda</dt><dd id="sum-caption">—</dd></div>
-                    <div><dt>Clipes</dt><dd id="sum-clips">3 de 15 a 60 s</dd></div>
-                    <div><dt>Seleção</dt><dd>{{ 'Com IA' if ai_enabled else 'Regras locais' }}</dd></div>
+                    <div><dt>{{ _('Formato') }}</dt><dd id="sum-format">Vertical 9:16</dd></div>
+                    <div><dt>{{ _('Enquadramento') }}</dt><dd id="sum-layout">{{ _('Segue o rosto') }}</dd></div>
+                    <div><dt>{{ _('Legenda') }}</dt><dd id="sum-caption">—</dd></div>
+                    <div><dt>{{ _('Clipes') }}</dt><dd id="sum-clips">{{ _('{n} de {min} a {max} s', n=3, min=15, max=60) }}</dd></div>
+                    <div><dt>{{ _('Seleção') }}</dt><dd>{{ _('Com IA') if ai_enabled else _('Regras locais') }}</dd></div>
                 </dl>
                 <button type="submit" class="btn btn-caju btn-lg d-flex align-items-center justify-content-center gap-2" style="min-height: 54px;" id="btnGenerate">
-                    Gerar cortes <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    {{ _('Gerar cortes') }} <i class="fas fa-arrow-right" aria-hidden="true"></i>
                 </button>
-                <p class="ct-hint mb-0 text-center" id="quickHint">Já pode gerar: as próximas etapas têm escolhas prontas.</p>
+                <p class="ct-hint mb-0 text-center" id="quickHint">{{ _('Já pode gerar: as próximas etapas têm escolhas prontas.') }}</p>
             </div>
             {% if not ai_enabled %}
             <div class="ct-note">
                 <i class="fas fa-circle-info mt-1" style="color: var(--mar-text);" aria-hidden="true"></i>
-                <p class="mb-0">Sem chave de IA, os cortes saem por regras locais. <a href="{{ url_for('settings_route') }}" class="text-caju">Adicionar chave em Configurações</a></p>
+                <p class="mb-0">{{ _('Sem chave de IA, os cortes saem por regras locais.') }} <a href="{{ url_for('settings_route') }}" class="text-caju">{{ _('Adicionar chave em Configurações') }}</a></p>
             </div>
             {% endif %}
         </div>
@@ -240,11 +240,11 @@ function toggleAspectRatioLimits() {
     if (isVertical) {
         maxDurationInput.max = 60;
         if (parseInt(maxDurationInput.value) > 60) maxDurationInput.value = 60;
-        if (helpText) helpText.textContent = 'Até 60 s no formato vertical 9:16';
+        if (helpText) helpText.textContent = {{ _('Até 60 s no formato vertical 9:16')|tojson }};
     } else {
         maxDurationInput.max = 300;
         if (parseInt(maxDurationInput.value) === 60) maxDurationInput.value = 180;
-        if (helpText) helpText.textContent = 'Até 300 s (5 min) no formato horizontal 16:9';
+        if (helpText) helpText.textContent = {{ _('Até 300 s (5 min) no formato horizontal 16:9')|tojson }};
     }
     updateSummary();
 }
@@ -275,8 +275,8 @@ function toggleSourceInput() {
 function updateFileLabel(input) {
     const n = input.files ? input.files.length : 0;
     document.getElementById('file_label').textContent = n === 0
-        ? 'Solte vídeos aqui ou clique para escolher'
-        : (n === 1 ? input.files[0].name : n + ' vídeos selecionados');
+        ? {{ _('Solte vídeos aqui ou clique para escolher')|tojson }}
+        : (n === 1 ? input.files[0].name : {{ _('{n} vídeos selecionados')|tojson }}.replace('{n}', n));
 }
 
 function updateCaptionFont() {
@@ -302,7 +302,8 @@ function updateSummary() {
     document.getElementById('sum-format').textContent = checkedLabel('aspect_ratio');
     document.getElementById('sum-layout').textContent = checkedLabel('layout');
     document.getElementById('sum-caption').textContent = checkedLabel('caption_preset') + ' · ' + document.getElementById('caption_font').value;
-    document.getElementById('sum-clips').textContent = (document.getElementById('num_clips').value || '—') + ' de ' + min + ' a ' + max + ' s';
+    document.getElementById('sum-clips').textContent = {{ _('{n} de {min} a {max} s')|tojson }}
+        .replace('{n}', document.getElementById('num_clips').value || '—').replace('{min}', min).replace('{max}', max);
 }
 
 // Assistente: uma etapa por vez, sem rolar a página
@@ -342,8 +343,8 @@ function showStep(i, moveFocus) {
     const last = current === panes.length - 1;
     btnBack.disabled = current === 0;
     document.getElementById('quickHint').hidden = last;
-    btnNext.innerHTML = (last ? 'Gerar cortes' : 'Continuar') + ' <i class="fas fa-arrow-right" aria-hidden="true"></i>';
-    document.getElementById('stepCount').textContent = 'Etapa ' + (current + 1) + ' de ' + panes.length;
+    btnNext.innerHTML = (last ? {{ _('Gerar cortes')|tojson }} : {{ _('Continuar')|tojson }}) + ' <i class="fas fa-arrow-right" aria-hidden="true"></i>';
+    document.getElementById('stepCount').textContent = {{ _('Etapa {n} de {total}')|tojson }}.replace('{n}', current + 1).replace('{total}', panes.length);
     if (moveFocus) panes[current].querySelector('h2').focus({ preventScroll: true });
 }
 

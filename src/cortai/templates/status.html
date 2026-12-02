@@ -1,45 +1,45 @@
 {% extends "base.html" %}
 
 {% block title %}
-Status do Processamento — Cortaí
+{{ _('Status do Processamento') }} — Cortaí
 {% endblock %}
 
 {% block content %}
 {% set stages = [
     ('Download', 10, 30),
-    ('Transcrição', 30, 40),
-    ('Rosto ativo', 40, 50),
-    ('Legenda e moldura', 50, 75),
-    ('Exportação', 75, 100),
+    (_('Transcrição'), 30, 40),
+    (_('Rosto ativo'), 40, 50),
+    (_('Legenda e moldura'), 50, 75),
+    (_('Exportação'), 75, 100),
 ] %}
 {% set ready_count = clips|selectattr('status', 'equalto', 'rendered')|list|length %}
 <div class="d-flex flex-column gap-4 pt-3">
     <!-- Cabeçalho com controles (Pausar / Retomar / Cancelar) -->
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div style="min-width: 0;">
-            <nav aria-label="Trilha" class="ct-hint mb-2" style="font-size: 0.875rem;">
-                <a href="{{ url_for('projects') }}" style="color: var(--text-muted);">Projetos</a> / {{ job.id[:8] }}
+            <nav aria-label="{{ _('Trilha') }}" class="ct-hint mb-2" style="font-size: 0.875rem;">
+                <a href="{{ url_for('projects') }}" style="color: var(--text-muted);">{{ _('Projetos') }}</a> / {{ job.id[:8] }}
             </nav>
-            <h1 class="fw-bold mb-1" style="font-size: 2rem; letter-spacing: -0.03em;">Processamento de vídeo</h1>
+            <h1 class="fw-bold mb-1" style="font-size: 2rem; letter-spacing: -0.03em;">{{ _('Processamento de vídeo') }}</h1>
             <p class="mb-0 text-truncate ct-hint" style="font-size: 0.95rem; max-width: 640px;" title="{{ job.url }}">{{ job.url }}</p>
         </div>
         <div class="d-flex align-items-center gap-2">
             {% if job.status in ('queued', 'processing') %}
             <form method="POST" action="{{ url_for('pause_job', job_id=job.id) }}" class="d-inline">
-                <button type="submit" class="btn btn-outline-cortai ct-btn"><i class="fas fa-pause" aria-hidden="true"></i>Pausar</button>
+                <button type="submit" class="btn btn-outline-cortai ct-btn"><i class="fas fa-pause" aria-hidden="true"></i>{{ _('Pausar') }}</button>
             </form>
-            <form method="POST" action="{{ url_for('cancel_job', job_id=job.id) }}" class="d-inline" onsubmit="return confirm('Deseja realmente cancelar este processamento?');">
-                <button type="submit" class="btn ct-btn text-danger-emphasis" style="border: 1px solid var(--border-dark); border-radius: var(--radius-md);">Cancelar</button>
+            <form method="POST" action="{{ url_for('cancel_job', job_id=job.id) }}" class="d-inline" data-confirm="{{ _('Deseja realmente cancelar este processamento?') }}" onsubmit="return confirm(this.dataset.confirm);">
+                <button type="submit" class="btn ct-btn text-danger-emphasis" style="border: 1px solid var(--border-dark); border-radius: var(--radius-md);">{{ _('Cancelar') }}</button>
             </form>
             {% elif job.status == 'paused' %}
             <form method="POST" action="{{ url_for('resume_job', job_id=job.id) }}" class="d-inline">
-                <button type="submit" class="btn btn-caju ct-btn"><i class="fas fa-play" aria-hidden="true"></i>Retomar</button>
+                <button type="submit" class="btn btn-caju ct-btn"><i class="fas fa-play" aria-hidden="true"></i>{{ _('Retomar') }}</button>
             </form>
-            <form method="POST" action="{{ url_for('cancel_job', job_id=job.id) }}" class="d-inline" onsubmit="return confirm('Deseja realmente cancelar este processamento?');">
-                <button type="submit" class="btn ct-btn text-danger-emphasis" style="border: 1px solid var(--border-dark); border-radius: var(--radius-md);">Cancelar</button>
+            <form method="POST" action="{{ url_for('cancel_job', job_id=job.id) }}" class="d-inline" data-confirm="{{ _('Deseja realmente cancelar este processamento?') }}" onsubmit="return confirm(this.dataset.confirm);">
+                <button type="submit" class="btn ct-btn text-danger-emphasis" style="border: 1px solid var(--border-dark); border-radius: var(--radius-md);">{{ _('Cancelar') }}</button>
             </form>
             {% else %}
-            <a href="{{ url_for('index') }}" class="btn btn-caju ct-btn">Novo corte</a>
+            <a href="{{ url_for('index') }}" class="btn btn-caju ct-btn">{{ _('Novo corte') }}</a>
             {% endif %}
         </div>
     </div>
@@ -47,7 +47,7 @@ Status do Processamento — Cortaí
     {% if job.status in ('queued', 'processing', 'paused') %}
     <!-- Progresso: anel + etapas -->
     <section class="ct-section d-flex flex-wrap align-items-center gap-4" style="padding: 28px;" aria-labelledby="stage-status-title">
-        <div class="position-relative flex-shrink-0" role="progressbar" aria-label="Progresso total" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ job.progress }}" id="progress-bar" style="width: 128px; height: 128px;">
+        <div class="position-relative flex-shrink-0" role="progressbar" aria-label="{{ _('Progresso total') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ job.progress }}" id="progress-bar" style="width: 128px; height: 128px;">
             <svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true" style="transform: rotate(-90deg);">
                 <circle cx="64" cy="64" r="56" fill="none" stroke="var(--border-dark)" stroke-width="10"/>
                 <circle id="progress-ring" cx="64" cy="64" r="56" fill="none" stroke="#FF6A2B" stroke-width="10"
@@ -56,16 +56,16 @@ Status do Processamento — Cortaí
             </svg>
             <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center">
                 <span class="fw-bold" style="font-family: var(--font-display); font-size: 1.85rem; letter-spacing: -0.02em;" id="progress-text">{{ job.progress }}%</span>
-                <span class="ct-hint" style="font-size: 0.75rem;" id="progress-eta">{{ 'pausado' if job.status == 'paused' else 'em andamento' }}</span>
+                <span class="ct-hint" style="font-size: 0.75rem;" id="progress-eta">{{ _('pausado') if job.status == 'paused' else _('em andamento') }}</span>
             </div>
         </div>
         <div class="d-flex flex-column gap-3" style="flex: 999 1 420px; min-width: 0;">
             <div>
                 <h2 class="ct-h2 mb-1" style="font-size: 1.375rem;" id="stage-status-title">
-                    {% if job.status == 'paused' %}Processamento pausado{% else %}Baixando o vídeo…{% endif %}
+                    {% if job.status == 'paused' %}{{ _('Processamento pausado') }}{% else %}{{ _('Baixando o vídeo…') }}{% endif %}
                 </h2>
                 <p class="mb-0 ct-hint" style="font-size: 0.95rem;" id="stage-sub-description" aria-live="polite">
-                    {% if job.status == 'paused' %}Clique em Retomar para continuar de onde parou.{% else %}Esta página se atualiza sozinha.{% endif %}
+                    {% if job.status == 'paused' %}{{ _('Clique em Retomar para continuar de onde parou.') }}{% else %}{{ _('Esta página se atualiza sozinha.') }}{% endif %}
                 </p>
             </div>
             <ol class="ct-stages">
@@ -81,25 +81,25 @@ Status do Processamento — Cortaí
     </section>
     {% elif job.status == 'cancelled' %}
     <div class="alert alert-warning border-0 rounded-4 shadow-sm p-3 mb-0">
-        <i class="fas fa-exclamation-circle me-2"></i><strong>Processamento cancelado:</strong> este projeto foi interrompido a pedido do usuário.
+        <i class="fas fa-exclamation-circle me-2"></i><strong>{{ _('Processamento cancelado:') }}</strong> {{ _('este projeto foi interrompido a pedido do usuário.') }}
     </div>
     {% elif job.status == 'interrupted' %}
     <div class="alert alert-warning border-0 rounded-4 shadow-sm p-3 mb-0">
-        <i class="fas fa-plug me-2"></i><strong>Processamento interrompido:</strong> {{ job.error or 'O aplicativo foi reiniciado durante este projeto.' }}
+        <i class="fas fa-plug me-2"></i><strong>{{ _('Processamento interrompido:') }}</strong> {{ job.error or _('O aplicativo foi reiniciado durante este projeto.') }}
     </div>
     {% elif job.status == 'failed' %}
     <div class="alert alert-danger border-0 rounded-4 shadow-sm p-3 mb-0">
-        <i class="fas fa-exclamation-triangle me-2"></i><strong>Erro no processamento:</strong> {{ job.error }}
+        <i class="fas fa-exclamation-triangle me-2"></i><strong>{{ _('Erro no processamento:') }}</strong> {{ job.error }}
     </div>
     {% elif job.status == 'partial' %}
     <div class="alert alert-warning border-0 rounded-4 shadow-sm p-3 mb-0">
-        <i class="fas fa-exclamation-circle me-2"></i><strong>Processamento parcial:</strong>
-        {{ rendered_count }} de {{ clips|length }} clipe(s) foram gerados. {{ job.error or '' }}
+        <i class="fas fa-exclamation-circle me-2"></i><strong>{{ _('Processamento parcial:') }}</strong>
+        {{ _('{n} de {total} clipe(s) foram gerados.', n=rendered_count, total=clips|length) }} {{ job.error or '' }}
     </div>
     {% elif job.status == 'completed' %}
     <div class="ct-note align-items-center" style="font-size: 0.95rem;">
         <i class="fas fa-check-circle" style="color: var(--mar-text);" aria-hidden="true"></i>
-        <span><strong>Pronto.</strong> {{ rendered_count }} clipe(s) gerados.</span>
+        <span><strong>{{ _('Pronto.') }}</strong> {{ _('{n} clipe(s) gerados.', n=rendered_count) }}</span>
     </div>
     {% endif %}
 
@@ -107,8 +107,8 @@ Status do Processamento — Cortaí
     {% if clips %}
     <section aria-labelledby="s-clips">
         <div class="d-flex align-items-baseline gap-3 mb-3">
-            <h2 class="ct-h2" style="font-size: 1.375rem;" id="s-clips">Clipes</h2>
-            <span class="ct-hint" style="font-size: 0.95rem;">{{ ready_count }} de {{ clips|length }} prontos</span>
+            <h2 class="ct-h2" style="font-size: 1.375rem;" id="s-clips">{{ _('Clipes') }}</h2>
+            <span class="ct-hint" style="font-size: 0.95rem;">{{ _('{n} de {total} prontos', n=ready_count, total=clips|length) }}</span>
         </div>
         <div class="row g-4" id="clips-gallery">
             {% for clip in clips %}
@@ -118,16 +118,16 @@ Status do Processamento — Cortaí
                         {% if clip.status == 'rendered' and clip.result_file %}
                         <video controls preload="metadata" src="{{ url_for('download_clip', clip_id=clip.id) }}"></video>
                         {% elif clip.status == 'processing' %}
-                        <div class="ct-clip-ph ct-shimmer"><span class="fw-semibold">Renderizando…</span></div>
+                        <div class="ct-clip-ph ct-shimmer"><span class="fw-semibold">{{ _('Renderizando…') }}</span></div>
                         {% elif clip.status == 'failed' %}
                         <div class="ct-clip-ph" style="border: 1px dashed var(--border-dark); color: #FCA5A5;">
                             <i class="fas fa-exclamation-triangle fa-lg" aria-hidden="true"></i>
-                            <span>{{ clip.error or 'Falha ao renderizar' }}</span>
+                            <span>{{ clip.error or _('Falha ao renderizar') }}</span>
                         </div>
                         {% else %}
                         <div class="ct-clip-ph" style="border: 1px dashed var(--border-dark); color: var(--text-muted);">
                             <i class="far fa-clock fa-lg" aria-hidden="true"></i>
-                            <span class="fw-semibold">Na fila</span>
+                            <span class="fw-semibold">{{ _('Na fila') }}</span>
                         </div>
                         {% endif %}
                     </div>
@@ -135,15 +135,15 @@ Status do Processamento — Cortaí
                     <div class="ct-clip-body">
                         <div class="d-flex flex-wrap gap-2">
                             {% if clip.clip_score is not none %}
-                            <span class="ct-chip ct-chip-caju">Nota {{ ('%.1f'|format(clip.clip_score)).replace('.', ',') }}</span>
+                            <span class="ct-chip ct-chip-caju">{{ _('Nota {nota}', nota=('%.1f'|format(clip.clip_score)).replace('.', ',' if ui_lang == 'pt' else '.')) }}</span>
                             {% endif %}
                             {% if clip.justificativa and '[' in clip.justificativa and ']' in clip.justificativa %}
                             <span class="ct-chip ct-chip-sol">{{ clip.justificativa.split(']')[0].replace('[', '') }}</span>
                             {% endif %}
-                            <span class="ct-chip ct-chip-muted">{{ 'Regras locais' if (clip.source or 'local') == 'local' else clip.source }}</span>
+                            <span class="ct-chip ct-chip-muted">{{ _('Regras locais') if (clip.source or 'local') == 'local' else clip.source }}</span>
                         </div>
 
-                        <h3 class="mb-0 fw-bold" style="font-size: 1.05rem; line-height: 1.35;" id="title-text-{{ clip.id }}">{{ clip.title or 'Clipe sugerido' }}</h3>
+                        <h3 class="mb-0 fw-bold" style="font-size: 1.05rem; line-height: 1.35;" id="title-text-{{ clip.id }}">{{ clip.title or _('Clipe sugerido') }}</h3>
 
                         {% if clip.hook %}
                         <p class="mb-0 ct-hint fst-italic" style="font-size: 0.875rem; line-height: 1.5;"><span id="hook-text-{{ clip.id }}">"{{ clip.hook }}"</span></p>
@@ -151,31 +151,31 @@ Status do Processamento — Cortaí
 
                         <div class="d-flex flex-wrap gap-2 mt-auto pt-1">
                             {% if clip.status == 'rendered' %}
-                            <a href="{{ url_for('download_clip', clip_id=clip.id) }}" class="btn btn-caju ct-btn"><i class="fas fa-download" aria-hidden="true"></i>Baixar</a>
+                            <a href="{{ url_for('download_clip', clip_id=clip.id) }}" class="btn btn-caju ct-btn"><i class="fas fa-download" aria-hidden="true"></i>{{ _('Baixar') }}</a>
                             {% endif %}
                             {% if clip.status in ('rendered', 'failed') %}
-                            <button type="button" class="btn btn-outline-cortai ct-btn" onclick="openCropModal('{{ clip.id }}', {{ clip.crop_x_pct if clip.crop_x_pct is not none else 50 }})">Reenquadrar</button>
-                            <a href="{{ url_for('edit_transcript', clip_id=clip.id) }}" class="btn btn-outline-cortai ct-btn">Legenda</a>
+                            <button type="button" class="btn btn-outline-cortai ct-btn" onclick="openCropModal('{{ clip.id }}', {{ clip.crop_x_pct if clip.crop_x_pct is not none else 50 }})">{{ _('Reenquadrar') }}</button>
+                            <a href="{{ url_for('edit_transcript', clip_id=clip.id) }}" class="btn btn-outline-cortai ct-btn">{{ _('Legenda') }}</a>
                             {% endif %}
                             {% if clip.title %}
-                            <button type="button" class="btn btn-outline-cortai ct-btn" aria-label="Copiar título" title="Copiar título"
+                            <button type="button" class="btn btn-outline-cortai ct-btn" aria-label="{{ _('Copiar título') }}" title="{{ _('Copiar título') }}"
                                     onclick="copyTextToClipboard('title-text-{{ clip.id }}', this)"><i class="fas fa-copy" aria-hidden="true"></i></button>
                             {% endif %}
                             {% if clip.hook %}
-                            <button type="button" class="btn btn-outline-cortai ct-btn" aria-label="Copiar gancho" title="Copiar gancho"
+                            <button type="button" class="btn btn-outline-cortai ct-btn" aria-label="{{ _('Copiar gancho') }}" title="{{ _('Copiar gancho') }}"
                                     onclick="copyTextToClipboard('hook-text-{{ clip.id }}', this)"><i class="fas fa-quote-right" aria-hidden="true"></i></button>
                             {% endif %}
                         </div>
 
                         {% if clip.status in ('rendered', 'failed') and templates %}
                         <form method="POST" action="{{ url_for('rerender_clip', clip_id=clip.id) }}" class="d-flex gap-2 pt-3" style="border-top: 1px solid var(--border-dark);">
-                            <select class="ct-field" style="min-height: 44px; padding: 6px 10px; font-size: 0.875rem;" name="template_id" aria-label="Template para re-renderizar">
-                                <option value="">Configuração original</option>
+                            <select class="ct-field" style="min-height: 44px; padding: 6px 10px; font-size: 0.875rem;" name="template_id" aria-label="{{ _('Template para re-renderizar') }}">
+                                <option value="">{{ _('Configuração original') }}</option>
                                 {% for tpl in templates %}
                                 <option value="{{ tpl.id }}" {{ 'selected' if clip.template_id == tpl.id else '' }}>{{ tpl.name }}</option>
                                 {% endfor %}
                             </select>
-                            <button type="submit" class="btn btn-outline-cortai ct-btn text-nowrap"><i class="fas fa-sync-alt" aria-hidden="true"></i>Re-renderizar</button>
+                            <button type="submit" class="btn btn-outline-cortai ct-btn text-nowrap"><i class="fas fa-sync-alt" aria-hidden="true"></i>{{ _('Re-renderizar') }}</button>
                         </form>
                         {% endif %}
                     </div>
@@ -192,11 +192,11 @@ Status do Processamento — Cortaí
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content card-cortai border-0 p-3">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold"><i class="fas fa-crop-alt text-info me-2"></i>Ajuste Lateral do Enquadramento (Crop 9:16)</h5>
+                <h5 class="modal-title fw-bold"><i class="fas fa-crop-alt text-info me-2"></i>{{ _('Ajuste Lateral do Enquadramento (Crop 9:16)') }}</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center">
-                <p class="text-muted small mb-3">Arraste o controle deslizante abaixo para ajustar a posição horizontal do corte (0% = Esquerda, 50% = Centro, 100% = Direita).</p>
+                <p class="text-muted small mb-3">{{ _('Arraste o controle deslizante abaixo para ajustar a posição horizontal do corte (0% = Esquerda, 50% = Centro, 100% = Direita).') }}</p>
 
                 <!-- Interactive Visual Canvas Container -->
                 <div class="position-relative mx-auto rounded-3 overflow-hidden bg-black mb-3" style="max-width: 600px; height: 300px; border: 2px solid var(--border-dark);">
@@ -207,22 +207,22 @@ Status do Processamento — Cortaí
                     <!-- Draggable 9:16 Crop Box Overlay -->
                     <div id="crop_overlay_box" class="position-absolute top-0 bottom-0 border border-3 border-cyan shadow-lg"
                          style="width: 33.75%; left: 33.125%; border-color: #06B6D4 !important; background: rgba(6, 182, 212, 0.15); cursor: move;">
-                        <span class="badge bg-info text-dark position-absolute top-0 start-50 translate-middle-x mt-2 fw-bold">Corte 9:16</span>
+                        <span class="badge bg-info text-dark position-absolute top-0 start-50 translate-middle-x mt-2 fw-bold">{{ _('Corte 9:16') }}</span>
                     </div>
                 </div>
 
                 <form id="cropForm" method="POST" action="">
                     <div class="mb-3 px-4">
                         <label for="crop_x_range" class="form-label font-weight-bold fw-bold d-flex justify-content-between">
-                            <span>Posição do Corte Horizontal:</span>
-                            <span id="crop_pct_label" class="text-info fw-bold">50% (Centro)</span>
+                            <span>{{ _('Posição do Corte Horizontal:') }}</span>
+                            <span id="crop_pct_label" class="text-info fw-bold">50% ({{ _('Centro') }})</span>
                         </label>
                         <input type="range" class="form-range" id="crop_x_range" name="crop_x_pct" min="0" max="100" value="50" oninput="updateCropOverlay(this.value)">
                     </div>
 
                     <div class="d-flex justify-content-end gap-2 mt-4">
-                        <button type="button" class="btn btn-outline-cortai" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-caju"><i class="fas fa-check me-1"></i>Re-renderizar Enquadramento</button>
+                        <button type="button" class="btn btn-outline-cortai" data-bs-dismiss="modal">{{ _('Cancelar') }}</button>
+                        <button type="submit" class="btn btn-caju"><i class="fas fa-check me-1"></i>{{ _('Re-renderizar Enquadramento') }}</button>
                     </div>
                 </form>
             </div>
@@ -270,7 +270,7 @@ Status do Processamento — Cortaí
             box.style.left = leftPct + '%';
         }
         if (label) {
-            label.textContent = pct + '% (' + (pct < 45 ? 'Esquerda' : (pct > 55 ? 'Direita' : 'Centro')) + ')';
+            label.textContent = pct + '% (' + (pct < 45 ? {{ _('Esquerda')|tojson }} : (pct > 55 ? {{ _('Direita')|tojson }} : {{ _('Centro')|tojson }})) + ')';
         }
     }
 
@@ -296,15 +296,15 @@ Status do Processamento — Cortaí
 
         if (titleEl && !isPaused) {
             if (pct < 30) {
-                titleEl.textContent = 'Baixando o vídeo…';
+                titleEl.textContent = {{ _('Baixando o vídeo…')|tojson }};
             } else if (pct < 40) {
-                titleEl.textContent = 'Transcrevendo a fala palavra por palavra…';
+                titleEl.textContent = {{ _('Transcrevendo a fala palavra por palavra…')|tojson }};
             } else if (pct < 50) {
-                titleEl.textContent = 'Enquadrando quem está falando…';
+                titleEl.textContent = {{ _('Enquadrando quem está falando…')|tojson }};
             } else if (pct < 75) {
-                titleEl.textContent = 'Aplicando legenda e moldura…';
+                titleEl.textContent = {{ _('Aplicando legenda e moldura…')|tojson }};
             } else {
-                titleEl.textContent = 'Exportando os clipes…';
+                titleEl.textContent = {{ _('Exportando os clipes…')|tojson }};
             }
         }
     }

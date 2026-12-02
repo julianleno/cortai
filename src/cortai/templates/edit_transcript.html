@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 
 {% block title %}
-Editar legenda — Cortaí
+{{ _('Editar legenda') }} — Cortaí
 {% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column gap-4 pt-3">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div style="min-width: 0;">
-            <nav aria-label="Trilha" class="ct-hint mb-2" style="font-size: 0.875rem;">
-                <a href="{{ url_for('projects') }}" style="color: var(--text-muted);">Projetos</a> /
-                <a href="{{ url_for('status', job_id=clip.job_id) }}" style="color: var(--text-muted);">{{ clip.job_id[:8] }}</a> / Legenda
+            <nav aria-label="{{ _('Trilha') }}" class="ct-hint mb-2" style="font-size: 0.875rem;">
+                <a href="{{ url_for('projects') }}" style="color: var(--text-muted);">{{ _('Projetos') }}</a> /
+                <a href="{{ url_for('status', job_id=clip.job_id) }}" style="color: var(--text-muted);">{{ clip.job_id[:8] }}</a> / {{ _('Legenda') }}
             </nav>
-            <h1 class="fw-bold mb-1" style="font-size: 2rem; letter-spacing: -0.03em;">Editar legenda</h1>
-            <p class="mb-0 ct-hint text-break" style="font-size: 0.95rem;">{{ clip.title or 'Clipe selecionado' }}</p>
+            <h1 class="fw-bold mb-1" style="font-size: 2rem; letter-spacing: -0.03em;">{{ _('Editar legenda') }}</h1>
+            <p class="mb-0 ct-hint text-break" style="font-size: 0.95rem;">{{ clip.title or _('Clipe selecionado') }}</p>
         </div>
         <a href="{{ url_for('status', job_id=clip.job_id) }}" class="btn btn-outline-cortai ct-btn">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i>Voltar ao projeto
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>{{ _('Voltar ao projeto') }}
         </a>
     </div>
 
@@ -28,9 +28,9 @@ Editar legenda — Cortaí
                        style="width: 100%; max-height: 480px; object-fit: contain; border-radius: 12px; background: #000;"></video>
             </div>
             <section class="ct-section" aria-labelledby="s-fonte">
-                <h2 class="ct-h2 mb-1" id="s-fonte" style="font-size: 1.125rem;">Fonte</h2>
-                <p class="ct-hint mb-3">Vale só para este clipe.</p>
-                <label for="caption_font_select" class="ct-label">Fonte da legenda</label>
+                <h2 class="ct-h2 mb-1" id="s-fonte" style="font-size: 1.125rem;">{{ _('Fonte') }}</h2>
+                <p class="ct-hint mb-3">{{ _('Vale só para este clipe.') }}</p>
+                <label for="caption_font_select" class="ct-label">{{ _('Fonte da legenda') }}</label>
                 <select class="ct-field" id="caption_font_select" name="caption_font" form="transcript-form">
                     {% for font in caption_fonts %}
                     <option value="{{ font }}" {{ 'selected' if render_options.caption_font == font }}>{{ font }}</option>
@@ -43,32 +43,32 @@ Editar legenda — Cortaí
         <div class="col-lg-7">
             <form method="POST" id="transcript-form" class="ct-section d-flex flex-column gap-3">
                 <div class="ct-section-head flex-wrap mb-0">
-                    <h2 class="ct-h2" id="s-palavras">Texto da legenda</h2>
+                    <h2 class="ct-h2" id="s-palavras">{{ _('Texto da legenda') }}</h2>
                     <span class="ct-chip ct-chip-caju ms-auto"><i class="fas fa-clock" aria-hidden="true"></i>{{ '%.1f'|format(clip.end_seconds - clip.start_seconds) }} s</span>
                 </div>
-                <p class="ct-hint mb-0" style="font-size: 0.875rem;">Corrija o que a transcrição errou. Cada caixa é uma palavra; o número acima é o momento em que ela aparece.</p>
+                <p class="ct-hint mb-0" style="font-size: 0.875rem;">{{ _('Corrija o que a transcrição errou. Cada caixa é uma palavra; o número acima é o momento em que ela aparece.') }}</p>
 
                 <div class="p-3" role="group" aria-labelledby="s-palavras" style="background: var(--bg-dark); border: 1px solid var(--border-dark); border-radius: var(--radius-md); max-height: 460px; overflow-y: auto;">
                     <div class="d-flex flex-wrap gap-2">
                         {% for word in words %}
                         <div class="d-flex flex-column">
                             <label for="word_{{ word.index }}" class="ct-hint mb-1 px-1" style="font-size: 0.75rem; font-variant-numeric: tabular-nums;">
-                                <span class="visually-hidden">Palavra em </span>{{ '%.1f'|format(word.start) }} s
+                                <span class="visually-hidden">{{ _('Palavra em') }} </span>{{ '%.1f'|format(word.start) }} s
                             </label>
                             <input type="text" class="ct-field text-center fw-bold" id="word_{{ word.index }}"
                                    name="word_{{ word.index }}" value="{{ word.text }}" size="{{ [word.text|length, 3]|max }}"
                                    style="width: auto; min-height: 44px; padding: 6px 10px; background: var(--surface-dark);"
-                                   title="Tempo no clipe: {{ '%.2f'|format(word.start) }}s a {{ '%.2f'|format(word.end) }}s">
+                                   title="{{ _('Tempo no clipe: {inicio}s a {fim}s', inicio='%.2f'|format(word.start), fim='%.2f'|format(word.end)) }}">
                         </div>
                         {% else %}
-                        <p class="ct-hint mb-0">Nenhuma palavra encontrada neste clipe.</p>
+                        <p class="ct-hint mb-0">{{ _('Nenhuma palavra encontrada neste clipe.') }}</p>
                         {% endfor %}
                     </div>
                 </div>
 
                 <div class="d-flex flex-wrap justify-content-end gap-2">
-                    <a href="{{ url_for('status', job_id=clip.job_id) }}" class="btn btn-outline-cortai ct-btn">Cancelar</a>
-                    <button type="submit" class="btn btn-caju ct-btn px-4"><i class="fas fa-rotate" aria-hidden="true"></i>Salvar e re-renderizar</button>
+                    <a href="{{ url_for('status', job_id=clip.job_id) }}" class="btn btn-outline-cortai ct-btn">{{ _('Cancelar') }}</a>
+                    <button type="submit" class="btn btn-caju ct-btn px-4"><i class="fas fa-rotate" aria-hidden="true"></i>{{ _('Salvar e re-renderizar') }}</button>
                 </div>
             </form>
         </div>

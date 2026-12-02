@@ -15,6 +15,8 @@ from . import transcription as transcription_module
 from . import vocabulary as vocabulary_module
 from . import preparo
 from . import updater
+from . import i18n
+from .i18n import gettext as _
 from .config import config
 from .core import download_video, render_clip_from_source
 from .segmentation import flatten_words, slice_transcription
@@ -27,6 +29,7 @@ app = Flask(__name__)
 app.secret_key = os.urandom(24)
 app.jinja_env.globals['now'] = lambda: datetime.now(timezone.utc)
 app.jinja_env.globals['app_version'] = __version__
+i18n.init_app(app)
 logger = logging.getLogger(__name__)
 
 db.init_db(config.DB_PATH, recover_orphans=True)
@@ -325,13 +328,13 @@ def preparo_status():
 @app.route('/api/preparo/<item>', methods=['POST'])
 def preparo_start(item):
     if request.headers.get('X-Cortai') != '1':  # barra POST vindo de outro site
-        return jsonify(ok=False, error='Pedido inválido.'), 400
+        return jsonify(ok=False, error=_('Pedido inválido.')), 400
     if item == 'modelo':
         preparo.start_model_download()
     elif item == 'ffmpeg':
         preparo.install_ffmpeg()
     else:
-        return jsonify(ok=False, error='Item desconhecido.'), 404
+        return jsonify(ok=False, error=_('Item desconhecido.')), 404
     return jsonify(ok=True)
 
 
@@ -371,11 +374,11 @@ def submit():
     try:
         render_options = _render_options_from_form(request.form, template_id=template_id)
     except (ValueError, TypeError) as exc:
-        flash(f'Opcoes de renderizacao invalidas: {exc}', 'error')
+        flash(_('Opcoes de renderizacao invalidas: {erro}', erro=exc), 'error')
         return redirect(url_for('index'))
 
     if language and (len(language) > 12 or not language.replace('-', '').isalpha()):
-        flash('Idioma invalido', 'error')
+        flash(_('Idioma invalido'), 'error')
         return redirect(url_for('index'))
 
     uploaded_files = request.files.getlist('video_files')
@@ -395,13 +398,13 @@ def submit():
         num_clips = int(request.form.get('num_clips', '3'))
         if min_duration <= 0 or max_duration <= min_duration or max_duration > max_allowed_duration:
             limit_msg = "5 minutos (300s)" if aspect_ratio == '16:9' else "1 minuto (60s)"
-            flash(f'Duração inválida. Para o formato {aspect_ratio}, a duração máxima é de {limit_msg}.', 'error')
+            flash(_('Duração inválida. Para o formato {formato}, a duração máxima é de {limite}.', formato=aspect_ratio, limite=limit_msg), 'error')
             return redirect(url_for('index'))
         if not (1 <= num_clips <= 10):
-            flash('Quantidade de clipes deve ser entre 1 e 10', 'error')
+            flash(_('Quantidade de clipes deve ser entre 1 e 10'), 'error')
             return redirect(url_for('index'))
     except ValueError:
-        flash('Valores inválidos para duração ou quantidade de clipes', 'error')
+        flash(_('Valores inválidos para duração ou quantidade de clipes'), 'error')
         return redirect(url_for('index'))
 
     tasks = []
@@ -412,7 +415,7 @@ def submit():
             filename = werkzeug.utils.secure_filename(vf.filename)
             ext = os.path.splitext(filename)[1].lower()
             if ext not in ALLOWED_UPLOAD_EXTENSIONS:
-                flash(f"Formato de vídeo não suportado ({ext}). Use: {', '.join(sorted(ALLOWED_UPLOAD_EXTENSIONS))}", 'error')
+                flash(_('Formato de vídeo não suportado ({ext}). Use: {lista}', ext=ext, lista=', '.join(sorted(ALLOWED_UPLOAD_EXTENSIONS))), 'error')
                 return redirect(url_for('index'))
             os.makedirs(config.YTDLP_OUTDIR, exist_ok=True)
             unique_name = f"local_{uuid.uuid4().hex[:8]}_{filename}"
@@ -424,7 +427,7 @@ def submit():
     if urls_raw:
         lines = [line.strip() for line in urls_raw.splitlines() if line.strip()]
         if len(lines) > 10:
-            flash('Envie no maximo 10 URLs por lote', 'error')
+            flash(_('Envie no maximo 10 URLs por lote'), 'error')
             return redirect(url_for('index'))
         for u in lines:
             parsed = urlparse(u)
@@ -435,11 +438,11 @@ def submit():
                 tasks.append({"url": u, "source_video_path": None})
 
     if len(tasks) > 10:
-        flash('Envie no maximo 10 videos por lote', 'error')
+        flash(_('Envie no maximo 10 videos por lote'), 'error')
         return redirect(url_for('index'))
 
     if not tasks:
-        flash('Informe pelo menos uma URL válida do YouTube ou selecione arquivos de vídeo', 'error')
+        flash(_('Informe pelo menos uma URL válida do YouTube ou selecione arquivos de vídeo'), 'error')
         return redirect(url_for('index'))
 
     form_vocabulary = vocabulary_module.parse_vocabulary_input(request.form.get('vocabulary', ''))
@@ -470,7 +473,7 @@ def submit():
         created_job_ids.append(job_id)
 
     if len(created_job_ids) > 1:
-        flash(f'Lote de {len(created_job_ids)} vídeos iniciado com sucesso! Acompanhe a lista de projetos.', 'success')
+        flash(_('Lote de {n} vídeos iniciado com sucesso! Acompanhe a lista de projetos.', n=len(created_job_ids)), 'success')
         return redirect(url_for('projects'))
     else:
         return redirect(url_for('status', job_id=created_job_ids[0]))
@@ -479,7 +482,7 @@ def submit():
 def status(job_id):
     job = db.get_job(config.DB_PATH, job_id)
     if job is None:
-        flash('Job not found', 'error')
+        flash(_('Projeto não encontrado'), 'error')
         return redirect(url_for('index'))
 
     clips = db.list_clips_for_job(config.DB_PATH, job_id)
@@ -495,7 +498,7 @@ def pause_job(job_id):
     job = db.get_job(config.DB_PATH, job_id)
     if job and job['status'] in ('queued', 'processing'):
         db.update_job(config.DB_PATH, job_id, status='paused')
-        flash('Processamento pausado com sucesso.', 'info')
+        flash(_('Processamento pausado com sucesso.'), 'info')
     return redirect(url_for('status', job_id=job_id))
 
 @app.route('/jobs/<job_id>/resume', methods=['POST'])
@@ -503,7 +506,7 @@ def resume_job(job_id):
     job = db.get_job(config.DB_PATH, job_id)
     if job and job['status'] == 'paused':
         db.update_job(config.DB_PATH, job_id, status='processing')
-        flash('Processamento retomado com sucesso!', 'success')
+        flash(_('Processamento retomado com sucesso!'), 'success')
     return redirect(url_for('status', job_id=job_id))
 
 @app.route('/jobs/<job_id>/cancel', methods=['POST'])
@@ -511,7 +514,7 @@ def cancel_job(job_id):
     job = db.get_job(config.DB_PATH, job_id)
     if job:
         db.update_job(config.DB_PATH, job_id, status='cancelled')
-        flash('Projeto cancelado. O historico foi preservado.', 'info')
+        flash(_('Projeto cancelado. O historico foi preservado.'), 'info')
     return redirect(url_for('projects'))
 
 @app.route('/jobs/<job_id>/delete', methods=['POST'])
@@ -519,14 +522,14 @@ def delete_job_route(job_id):
     job = db.get_job(config.DB_PATH, job_id)
     if job:
         db.delete_job(config.DB_PATH, job_id)
-        flash('Projeto excluído com sucesso.', 'info')
+        flash(_('Projeto excluído com sucesso.'), 'info')
     return redirect(url_for('projects'))
 
 @app.route('/api/status/<job_id>')
 def api_status(job_id):
     job = db.get_job(config.DB_PATH, job_id)
     if job is None:
-        return jsonify({'error': 'Job not found'}), 404
+        return jsonify({'error': _('Projeto não encontrado')}), 404
 
     clips = db.list_clips_for_job(config.DB_PATH, job_id)
     response = {
@@ -549,11 +552,11 @@ def api_status(job_id):
 def download_clip(clip_id):
     clip = db.get_clip(config.DB_PATH, clip_id)
     if clip is None:
-        flash('Clipe não encontrado', 'error')
+        flash(_('Clipe não encontrado'), 'error')
         return redirect(url_for('index'))
 
     if clip['status'] != 'rendered' or not clip['result_path'] or not os.path.exists(clip['result_path']):
-        flash('Clipe ainda não está pronto', 'error')
+        flash(_('Clipe ainda não está pronto'), 'error')
         return redirect(url_for('status', job_id=clip['job_id']))
 
     return send_file(clip['result_path'], as_attachment=True)
@@ -562,12 +565,12 @@ def download_clip(clip_id):
 def rerender_clip(clip_id):
     clip = db.get_clip(config.DB_PATH, clip_id)
     if clip is None:
-        flash('Clipe não encontrado', 'error')
+        flash(_('Clipe não encontrado'), 'error')
         return redirect(url_for('index'))
 
     job = db.get_job(config.DB_PATH, clip['job_id'])
     if job is None or not job.get('source_video_path') or not os.path.exists(job['source_video_path']):
-        flash('Vídeo original não está mais disponível para re-renderizar', 'error')
+        flash(_('Vídeo original não está mais disponível para re-renderizar'), 'error')
         return redirect(url_for('status', job_id=clip['job_id']))
 
     template_id = request.form.get('template_id', '').strip() or None
@@ -584,19 +587,19 @@ def rerender_clip(clip_id):
     thread.daemon = True
     thread.start()
 
-    flash('Re-renderizando clipe com o template escolhido...', 'success')
+    flash(_('Re-renderizando clipe com o template escolhido...'), 'success')
     return redirect(url_for('status', job_id=clip['job_id']))
 
 @app.route('/clips/<clip_id>/adjust-crop', methods=['POST'])
 def adjust_crop(clip_id):
     clip = db.get_clip(config.DB_PATH, clip_id)
     if clip is None:
-        flash('Clipe não encontrado', 'error')
+        flash(_('Clipe não encontrado'), 'error')
         return redirect(url_for('index'))
 
     job = db.get_job(config.DB_PATH, clip['job_id'])
     if job is None or not job.get('source_video_path') or not os.path.exists(job['source_video_path']):
-        flash('Vídeo original não está mais disponível', 'error')
+        flash(_('Vídeo original não está mais disponível'), 'error')
         return redirect(url_for('status', job_id=clip['job_id']))
 
     try:
@@ -604,7 +607,7 @@ def adjust_crop(clip_id):
         if not math.isfinite(crop_x_pct) or not 0 <= crop_x_pct <= 100:
             raise ValueError
     except (TypeError, ValueError):
-        flash('Posicao do crop deve estar entre 0 e 100', 'error')
+        flash(_('Posicao do crop deve estar entre 0 e 100'), 'error')
         return redirect(url_for('status', job_id=clip['job_id']))
 
     render_options = _stored_render_options(clip, job).with_crop(crop_x_pct)
@@ -639,7 +642,7 @@ def adjust_crop(clip_id):
     thread.daemon = True
     thread.start()
 
-    flash(f'Ajustando enquadramento do clipe em {int(crop_x_pct)}%...', 'success')
+    flash(_('Ajustando enquadramento do clipe em {pct}%...', pct=int(crop_x_pct)), 'success')
     return redirect(url_for('status', job_id=clip['job_id']))
 
 def _clip_words_for_editing(clip, job):
@@ -658,12 +661,12 @@ def _clip_words_for_editing(clip, job):
 def edit_transcript(clip_id):
     clip = db.get_clip(config.DB_PATH, clip_id)
     if clip is None:
-        flash('Clipe não encontrado', 'error')
+        flash(_('Clipe não encontrado'), 'error')
         return redirect(url_for('index'))
 
     job = db.get_job(config.DB_PATH, clip['job_id'])
     if job is None or not job.get('source_video_path') or not os.path.exists(job['source_video_path']):
-        flash('Vídeo original não está mais disponível para editar a legenda', 'error')
+        flash(_('Vídeo original não está mais disponível para editar a legenda'), 'error')
         return redirect(url_for('status', job_id=clip['job_id']))
 
     baseline_words, displayed_words = _clip_words_for_editing(clip, job)
@@ -680,7 +683,7 @@ def edit_transcript(clip_id):
                 request.form.get('caption_font', options_payload['caption_font']))
             edited_options = template_config.RenderOptions.from_dict(options_payload)
         except (ValueError, TypeError) as exc:
-            flash(f'Fonte de legenda invalida: {exc}', 'error')
+            flash(_('Fonte de legenda invalida: {erro}', erro=exc), 'error')
             return redirect(url_for('edit_transcript', clip_id=clip_id))
         db.update_clip(
             config.DB_PATH, clip_id, word_overrides_json=json.dumps(overrides),
@@ -693,7 +696,7 @@ def edit_transcript(clip_id):
         thread.daemon = True
         thread.start()
 
-        flash('Legenda corrigida -- re-renderizando o clipe...', 'success')
+        flash(_('Legenda corrigida -- re-renderizando o clipe...'), 'success')
         return redirect(url_for('status', job_id=clip['job_id']))
 
     words_for_display = [
@@ -764,15 +767,15 @@ def templates_new():
     if request.method == 'POST':
         name = request.form.get('name', '').strip()
         if not name:
-            flash('Informe um nome para o template', 'error')
+            flash(_('Informe um nome para o template'), 'error')
             return redirect(url_for('templates_new'))
         try:
             cfg = template_config.validate_template_config(_template_config_from_form(request.form))
         except (ValueError, TypeError) as e:
-            flash(f'Configuração inválida: {e}', 'error')
+            flash(_('Configuração inválida: {erro}', erro=e), 'error')
             return redirect(url_for('templates_new'))
         db.create_template(config.DB_PATH, str(uuid.uuid4()), name, cfg)
-        flash('Template criado com sucesso', 'success')
+        flash(_('Template criado com sucesso'), 'success')
         return redirect(url_for('templates_list'))
 
     return render_template('template_form.html', **_template_form_context())
@@ -781,22 +784,22 @@ def templates_new():
 def templates_edit(template_id):
     tpl = db.get_template(config.DB_PATH, template_id)
     if tpl is None:
-        flash('Template não encontrado', 'error')
+        flash(_('Template não encontrado'), 'error')
         return redirect(url_for('templates_list'))
 
     if request.method == 'POST':
         name = request.form.get('name', '').strip()
         if not name:
-            flash('Informe um nome para o template', 'error')
+            flash(_('Informe um nome para o template'), 'error')
             return redirect(url_for('templates_edit', template_id=template_id))
         try:
             cfg = template_config.validate_template_config(
                 _template_config_from_form(request.form, existing_config=tpl['config']))
         except (ValueError, TypeError) as e:
-            flash(f'Configuração inválida: {e}', 'error')
+            flash(_('Configuração inválida: {erro}', erro=e), 'error')
             return redirect(url_for('templates_edit', template_id=template_id))
         db.update_template(config.DB_PATH, template_id, name=name, config=cfg)
-        flash('Template atualizado com sucesso', 'success')
+        flash(_('Template atualizado com sucesso'), 'success')
         return redirect(url_for('templates_list'))
 
     return render_template('template_form.html', **_template_form_context(tpl))
@@ -804,7 +807,7 @@ def templates_edit(template_id):
 @app.route('/templates/<template_id>/delete', methods=['POST'])
 def templates_delete(template_id):
     db.delete_template(config.DB_PATH, template_id)
-    flash('Template removido', 'success')
+    flash(_('Template removido'), 'success')
     return redirect(url_for('templates_list'))
 
 @app.route('/about')
@@ -817,7 +820,9 @@ def settings_route():
         for key in ('gemini_api_key', 'openai_api_key', 'anthropic_api_key', 'nvidia_nim_api_key', 'ytdlp_cookies_browser'):
             val = request.form.get(key, '').strip()
             db.set_setting(config.DB_PATH, key, val)
-        flash('Configurações salvas com sucesso!', 'success')
+        idioma = request.form.get('idioma', 'auto')
+        db.set_setting(config.DB_PATH, 'idioma', idioma if idioma in i18n.SUPPORTED else 'auto')
+        flash(_('Configurações salvas com sucesso!'), 'success')
         return redirect(url_for('settings_route'))
 
     settings_data = db.get_all_settings(config.DB_PATH)
@@ -826,10 +831,10 @@ def settings_route():
 @app.route('/update/apply', methods=['POST'])
 def update_apply():
     if request.headers.get('X-Cortai') != '1':  # barra POST vindo de outro site
-        return jsonify(ok=False, error='Pedido inválido.'), 400
+        return jsonify(ok=False, error=_('Pedido inválido.')), 400
     release = updater.available()
     if release is None or not updater.can_self_update():
-        return jsonify(ok=False, error='Não há atualização para instalar por aqui.'), 400
+        return jsonify(ok=False, error=_('Não há atualização para instalar por aqui.')), 400
     try:
         updater.apply_update(release)
     except updater.UpdateError as e:

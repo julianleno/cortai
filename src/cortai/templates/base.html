@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-bs-theme="dark">
+<html lang="{{ ui_html_lang }}" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Cortaí ✂️ — IA de Cortes Inteligentes{% endblock %}</title>
+    <title>{% block title %}Cortaí ✂️ — {{ _('IA de Cortes Inteligentes') }}{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="16" fill="#FF6A2B"/%3E%3Cpath d="M20.86,16.16 L20.86,46.16 L30.10,40.72 L36.21,25.19 Z" fill="#16140F"/%3E%3Cpath d="M34.98,41.00 L51.24,31.44 L41.09,25.47 Z" fill="#16140F"/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -342,16 +342,16 @@
             </a>
             <div class="d-flex align-items-center gap-3">
                 {% set ep = request.endpoint %}
-                <nav aria-label="Principal" class="d-flex flex-wrap align-items-center gap-1">
-                    <a class="ct-nav {{ 'active' if ep == 'index' }}" {{ 'aria-current=page' if ep == 'index' }} href="{{ url_for('index') }}">Novo corte</a>
-                    <a class="ct-nav {{ 'active' if ep in ('projects', 'status') }}" {{ 'aria-current=page' if ep == 'projects' }} href="{{ url_for('projects') }}">Projetos</a>
-                    <a class="ct-nav {{ 'active' if ep and ep.startswith('templates') }}" href="{{ url_for('templates_list') }}">Templates</a>
-                    <a class="ct-nav {{ 'active' if ep == 'settings_route' }}" href="{{ url_for('settings_route') }}">Configurações</a>
-                    <a class="ct-nav {{ 'active' if ep == 'about' }}" href="{{ url_for('about') }}">Sobre</a>
+                <nav aria-label="{{ _('Principal') }}" class="d-flex flex-wrap align-items-center gap-1">
+                    <a class="ct-nav {{ 'active' if ep == 'index' }}" {{ 'aria-current=page' if ep == 'index' }} href="{{ url_for('index') }}">{{ _('Novo corte') }}</a>
+                    <a class="ct-nav {{ 'active' if ep in ('projects', 'status') }}" {{ 'aria-current=page' if ep == 'projects' }} href="{{ url_for('projects') }}">{{ _('Projetos') }}</a>
+                    <a class="ct-nav {{ 'active' if ep and ep.startswith('templates') }}" href="{{ url_for('templates_list') }}">{{ _('Templates') }}</a>
+                    <a class="ct-nav {{ 'active' if ep == 'settings_route' }}" href="{{ url_for('settings_route') }}">{{ _('Configurações') }}</a>
+                    <a class="ct-nav {{ 'active' if ep == 'about' }}" href="{{ url_for('about') }}">{{ _('Sobre') }}</a>
                 </nav>
 
                 <!-- Theme Switcher Toggle (Dark / Light) -->
-                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Alternar Tema Claro/Escuro">
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="{{ _('Alternar Tema Claro/Escuro') }}">
                     <i class="fas fa-moon" id="themeIcon"></i>
                 </button>
             </div>
@@ -363,15 +363,15 @@
         <div class="ct-note ct-update" role="status">
             <i class="fas fa-circle-arrow-up ct-update-icon" aria-hidden="true"></i>
             <div class="ct-update-text">
-                <strong>Versão {{ update.version }} disponível</strong>
-                <span class="ct-hint d-block" id="ctUpdateMsg">{% if update_self %}Você está na {{ app_version }}. O Cortaí baixa a versão nova e reabre sozinho.{% else %}Atualize com <code>git pull</code> e rode o <code>start.bat</code>/<code>start.sh</code> de novo.{% endif %}</span>
+                <strong>{{ _('Versão {versao} disponível', versao=update.version) }}</strong>
+                <span class="ct-hint d-block" id="ctUpdateMsg">{% if update_self %}{{ _('Você está na {versao}. O Cortaí baixa a versão nova e reabre sozinho.', versao=app_version) }}{% else %}{{ _html('Atualize com <code>git pull</code> e rode o <code>start.bat</code>/<code>start.sh</code> de novo.') }}{% endif %}</span>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 {% if update_self %}
-                <button type="button" class="btn btn-caju ct-btn" id="ctUpdateApply">Atualizar agora</button>
+                <button type="button" class="btn btn-caju ct-btn" id="ctUpdateApply">{{ _('Atualizar agora') }}</button>
                 {% endif %}
-                <a class="btn btn-outline-cortai ct-btn" href="{{ update.url }}" target="_blank" rel="noopener">Ver novidades</a>
-                <button type="button" class="btn ct-btn ct-update-close" id="ctUpdateClose" aria-label="Dispensar aviso da versão {{ update.version }}"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+                <a class="btn btn-outline-cortai ct-btn" href="{{ update.url }}" target="_blank" rel="noopener">{{ _('Ver novidades') }}</a>
+                <button type="button" class="btn ct-btn ct-update-close" id="ctUpdateClose" aria-label="{{ _('Dispensar aviso da versão {versao}', versao=update.version) }}"><i class="fas fa-xmark" aria-hidden="true"></i></button>
             </div>
         </div>
     </div>
@@ -382,23 +382,23 @@
                     <div class="d-flex align-items-center gap-3">
                         <span class="ct-icon-box" aria-hidden="true"><i class="fas fa-gift"></i></span>
                         <div>
-                            <h2 class="ct-h2 mb-0" id="ctUpdateModalTitle">Versão {{ update.version }} disponível</h2>
-                            <span class="ct-hint">Você está na {{ app_version }}</span>
+                            <h2 class="ct-h2 mb-0" id="ctUpdateModalTitle">{{ _('Versão {versao} disponível', versao=update.version) }}</h2>
+                            <span class="ct-hint">{{ _('Você está na {versao}', versao=app_version) }}</span>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('Fechar') }}"></button>
                 </div>
                 <div class="modal-body px-4 ct-update-notes">
-                    {% if update_notes %}{{ update_notes }}{% else %}<p>Esta versão traz melhorias e correções.</p>{% endif %}
+                    {% if update_notes %}{{ update_notes }}{% else %}<p>{{ _('Esta versão traz melhorias e correções.') }}</p>{% endif %}
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4 pt-2 d-flex flex-column align-items-stretch gap-2">
-                    <span class="ct-hint" id="ctUpdateModalMsg" aria-live="polite">{% if update_self %}O Cortaí baixa a versão nova e reabre sozinho.{% else %}Atualize com <code>git pull</code> e rode o <code>start.bat</code>/<code>start.sh</code> de novo.{% endif %}</span>
+                    <span class="ct-hint" id="ctUpdateModalMsg" aria-live="polite">{% if update_self %}{{ _('O Cortaí baixa a versão nova e reabre sozinho.') }}{% else %}{{ _html('Atualize com <code>git pull</code> e rode o <code>start.bat</code>/<code>start.sh</code> de novo.') }}{% endif %}</span>
                     <div class="d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-outline-cortai ct-btn" data-bs-dismiss="modal">Depois</button>
+                        <button type="button" class="btn btn-outline-cortai ct-btn" data-bs-dismiss="modal">{{ _('Depois') }}</button>
                         {% if update_self %}
-                        <button type="button" class="btn btn-caju ct-btn" id="ctUpdateModalApply">Atualizar agora</button>
+                        <button type="button" class="btn btn-caju ct-btn" id="ctUpdateModalApply">{{ _('Atualizar agora') }}</button>
                         {% else %}
-                        <a class="btn btn-caju ct-btn" href="{{ update.url }}" target="_blank" rel="noopener">Ver na página</a>
+                        <a class="btn btn-caju ct-btn" href="{{ update.url }}" target="_blank" rel="noopener">{{ _('Ver na página') }}</a>
                         {% endif %}
                     </div>
                 </div>
@@ -413,18 +413,18 @@
             // Baixa e troca o .exe; usado pela faixa e pelo modal
             async function applyUpdate(btn, msg) {
                 btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Baixando…';
-                msg.textContent = 'Baixando a versão ' + version + '. Pode levar alguns minutos; o Cortaí reabre sozinho quando terminar.';
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> ' + {{ _('Baixando…')|tojson }};
+                msg.textContent = {{ _('Baixando a versão {versao}. Pode levar alguns minutos; o Cortaí reabre sozinho quando terminar.')|tojson }}.replace('{versao}', version);
                 try {
                     var r = await fetch(applyUrl, { method: 'POST', headers: { 'X-Cortai': '1' } });
                     var d = await r.json().catch(function () { return {}; });
-                    if (!r.ok || !d.ok) throw new Error(d.error || 'Não foi possível atualizar.');
-                    btn.textContent = 'Reiniciando…';
-                    msg.textContent = 'Pronto. Fechando esta versão e abrindo a ' + version + '…';
+                    if (!r.ok || !d.ok) throw new Error(d.error || {{ _('Não foi possível atualizar.')|tojson }});
+                    btn.textContent = {{ _('Reiniciando…')|tojson }};
+                    msg.textContent = {{ _('Pronto. Fechando esta versão e abrindo a {versao}…')|tojson }}.replace('{versao}', version);
                 } catch (e) {
                     btn.disabled = false;
-                    btn.textContent = 'Tentar de novo';
-                    msg.textContent = (e.message || 'Não foi possível atualizar.') + ' O Cortaí continua funcionando na versão atual.';
+                    btn.textContent = {{ _('Tentar de novo')|tojson }};
+                    msg.textContent = (e.message || {{ _('Não foi possível atualizar.')|tojson }}) + ' ' + {{ _('O Cortaí continua funcionando na versão atual.')|tojson }};
                 }
             }
 
@@ -458,7 +458,7 @@
               <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show border-0 rounded-4 shadow-sm" role="alert">
                 <i class="fas {{ 'fa-exclamation-circle' if category == 'error' else 'fa-check-circle' }} me-2"></i>
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Fechar') }}"></button>
               </div>
             {% endfor %}
           {% endif %}
@@ -469,10 +469,10 @@
 
     <footer>
         <div class="container d-flex flex-wrap align-items-center justify-content-center gap-3 text-center">
-            <span>&copy; {{ now().year }} Cortaí <strong>v{{ app_version or '1.6.1' }}</strong> · software livre (GPL-3.0) · feito por Julian Leno</span>
+            <span>&copy; {{ now().year }} Cortaí <strong>v{{ app_version or '1.6.1' }}</strong> · {{ _('software livre') }} (GPL-3.0) · {{ _('feito por') }} Julian Leno</span>
             <a href="https://x.com/lenofaz" target="_blank" rel="noopener" class="btn btn-outline-cortai btn-sm d-inline-flex align-items-center gap-2 px-3" style="font-size: 0.8125rem;">
-                <i class="fab fa-x-twitter" aria-hidden="true"></i>Seguir @lenofaz
-                <span class="visually-hidden">no X (abre em nova janela)</span>
+                <i class="fab fa-x-twitter" aria-hidden="true"></i>{{ _('Seguir') }} @lenofaz
+                <span class="visually-hidden">{{ _('no X (abre em nova janela)') }}</span>
             </a>
         </div>
     </footer>

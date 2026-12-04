@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, jsonify, send_file, flash, redirect, url_for
 import logging
 import os
+import platform
 import sys
 import threading
 import time
@@ -23,12 +24,19 @@ from .segmentation import flatten_words, slice_transcription
 from .subtitles import CAPTION_FONTS, CAPTION_PRESETS, CAPTION_PRESETS_METADATA, validate_caption_font
 import json
 import uuid
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
 app.jinja_env.globals['now'] = lambda: datetime.now(timezone.utc)
 app.jinja_env.globals['app_version'] = __version__
+_ISSUES_URL = 'https://github.com/julianleno/cortai/issues/new?'
+app.jinja_env.globals['bug_report_url'] = _ISSUES_URL + urlencode({
+    'template': 'bug_report.yml',
+    'so': platform.platform(),
+    'versoes': f'Cortaí {__version__}, Python {platform.python_version()}',
+})
+app.jinja_env.globals['feature_request_url'] = _ISSUES_URL + urlencode({'template': 'feature_request.yml'})
 i18n.init_app(app)
 logger = logging.getLogger(__name__)
 

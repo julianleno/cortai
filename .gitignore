@@ -58,3 +58,7 @@ Thumbs.db
 
 # FFmpeg portátil baixado pela tela de preparação
 /ffmpeg/
+
+# Memória local do agente orquestrador (fora do git)
+ORCHESTRATOR.md
+.claude/worktrees/

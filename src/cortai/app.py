@@ -520,7 +520,7 @@ def resume_job(job_id):
 @app.route('/jobs/<job_id>/cancel', methods=['POST'])
 def cancel_job(job_id):
     job = db.get_job(config.DB_PATH, job_id)
-    if job:
+    if job and job['status'] in ('queued', 'processing', 'paused'):
         db.update_job(config.DB_PATH, job_id, status='cancelled')
         flash(_('Projeto cancelado. O historico foi preservado.'), 'info')
     return redirect(url_for('projects'))

@@ -6,7 +6,7 @@
 
 Transforme vídeos longos em clipes verticais (9:16) e horizontais (16:9) legendados, prontos para Shorts, TikTok e Reels. O Cortaí roda no seu computador e é gratuito.
 
-[![Versão 1.6.1](https://img.shields.io/badge/versão-1.6.1-FF6A2B)](https://github.com/julianleno/cortai/releases)
+[![Versão 1.7.0](https://img.shields.io/badge/versão-1.7.0-FF6A2B)](https://github.com/julianleno/cortai/releases)
 [![Licença GPL-3.0](https://img.shields.io/badge/licença-GPL--3.0-blue)](LICENSE)
 [![Testes](https://github.com/julianleno/cortai/actions/workflows/tests.yml/badge.svg)](https://github.com/julianleno/cortai/actions/workflows/tests.yml)
 
@@ -246,6 +246,10 @@ As notas da release viram o aviso de versão nova dentro do app. Escreva as nota
 
 ## Histórico de versões
 
+- **v1.7.0**
+  - Interface em inglês, com escolha de idioma nas Configurações.
+  - Botões **Relatar bug** e **Enviar sugestão** no rodapé, que abrem o formulário no GitHub já com a versão e o sistema.
+  - A lista de templates mostra o nome certo de todos os estilos de legenda.
 - **v1.6.1**
   - *Segue o rosto* enquadra cada cena: em vídeos com close e plano aberto, a pessoa fica no quadro o tempo todo, e o corte acompanha quem anda pelo palco.
   - O corte em trechos ficou exato no quadro (a legenda não escorrega) e cerca de 2x mais rápido.

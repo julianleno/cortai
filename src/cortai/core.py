@@ -3,6 +3,7 @@ import subprocess
 import json
 import tempfile
 import logging
+import threading
 import uuid
 from pathlib import Path
 from typing import Optional, Tuple, List
@@ -16,6 +17,38 @@ from .config import config
 from .ffmpeg_utils import escape_ffmpeg_filter_path
 
 logger = logging.getLogger(__name__)
+
+
+class RenderCancelled(Exception):
+    """O job foi cancelado enquanto o FFmpeg rodava; o processo já foi encerrado."""
+
+
+# Por thread: função que diz se o job desta thread foi cancelado. Sem ela, nunca cancela.
+_cancel_state = threading.local()
+
+
+def set_cancel_check(check) -> None:
+    _cancel_state.check = check
+
+
+def _run_ffmpeg(stream):
+    """Como stream.run(capture_stdout=True, capture_stderr=True), mas mata o
+    FFmpeg e levanta RenderCancelled se o job da thread for cancelado.
+    Consulta o cancelamento no máximo 2x por segundo."""
+    check = getattr(_cancel_state, 'check', None)
+    process = stream.run_async(pipe_stdout=True, pipe_stderr=True)
+    while True:
+        try:
+            out, err = process.communicate(timeout=0.5)
+            break
+        except subprocess.TimeoutExpired:
+            if check is not None and check():
+                process.kill()
+                process.communicate()
+                raise RenderCancelled()
+    if process.returncode:
+        raise ffmpeg.Error('ffmpeg', out, err)
+    return out, err
 
 
 def _duration_from_probe(probe: dict) -> float:
@@ -116,12 +149,11 @@ def extract_audio(video_path: str, audio_path: str) -> None:
         audio_path: Path to save extracted audio
     """
     try:
-        (
+        _run_ffmpeg(
             ffmpeg
             .input(video_path)
             .output(audio_path, acodec='pcm_s16le', ac=1, ar='16000')
             .overwrite_output()
-            .run(capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
         logger.error(f"Error extracting audio: {e.stderr.decode()}")
@@ -211,7 +243,7 @@ def cut_video_segment(input_path: str, start_time: float, end_time: float, outpu
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     
     try:
-        (
+        _run_ffmpeg(
             ffmpeg
             .input(input_path, ss=start_time)
             .output(
@@ -221,7 +253,6 @@ def cut_video_segment(input_path: str, start_time: float, end_time: float, outpu
                 avoid_negative_ts='make_zero', movflags='+faststart',
             )
             .overwrite_output()
-            .run(capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
         logger.error(f"Error cutting video: {e.stderr.decode()}")
@@ -260,14 +291,13 @@ def resize_to_vertical(input_path: str, output_path: str, target_width: int = 10
             f"pad={target_width}:{target_height}:(ow-iw)/2:(oh-ih)/2"
         )
         
-        (
+        _run_ffmpeg(
             ffmpeg
             .input(input_path)
             .filter('scale', w=target_width, h=-1)
             .filter('pad', width=target_width, height=target_height, x='(ow-iw)/2', y='(oh-ih)/2')
             .output(output_path, vcodec='libx264', acodec='aac', preset='medium', crf=23)
             .overwrite_output()
-            .run(capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
         logger.error(f"Error resizing video: {e.stderr.decode()}")
@@ -331,7 +361,7 @@ def crop_to_vertical(input_path: str, output_path: str, target_width: int = 1080
         else:
             output = ffmpeg.output(video, output_path, vcodec='libx264', preset='medium', crf=23)
 
-        output.overwrite_output().run(capture_stdout=True, capture_stderr=True)
+        _run_ffmpeg(output.overwrite_output())
     except ffmpeg.Error as e:
         logger.error(f"Error cropping video to vertical: {e.stderr.decode()}")
         raise
@@ -383,7 +413,7 @@ def crop_to_vertical_blurred_background(input_path: str, output_path: str,
         else:
             output = ffmpeg.output(composed, output_path, vcodec='libx264', preset='medium', crf=23)
 
-        output.overwrite_output().run(capture_stdout=True, capture_stderr=True)
+        _run_ffmpeg(output.overwrite_output())
     except ffmpeg.Error as e:
         logger.error(f"Error building blurred-background layout: {e.stderr.decode()}")
         raise
@@ -466,11 +496,10 @@ def crop_to_vertical_windows(input_path: str, output_path: str, windows: list[di
     video = ffmpeg.concat(*pieces, v=1, a=0)
     streams = [video, source.audio] if has_audio else [video]
     try:
-        (
+        _run_ffmpeg(
             ffmpeg
             .output(*streams, output_path, vcodec='libx264', acodec='aac', preset='medium', crf=23)
             .overwrite_output()
-            .run(capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
         logger.error(f"Error concatenating crop segments: {e.stderr.decode()}")
@@ -530,7 +559,7 @@ def crop_to_vertical_all_faces(input_path: str, output_path: str,
         else:
             output = ffmpeg.output(stacked_video, output_path, vcodec='libx264', preset='medium', crf=23)
 
-        output.overwrite_output().run(capture_stdout=True, capture_stderr=True)
+        _run_ffmpeg(output.overwrite_output())
     except ffmpeg.Error as e:
         logger.error(f"Error building stacked all_faces layout: {e.stderr.decode()}")
         raise
@@ -585,7 +614,7 @@ def crop_to_vertical_card_frame(input_path: str, output_path: str,
         else:
             output = ffmpeg.output(composed, output_path, **output_options)
 
-        output.overwrite_output().run(capture_stdout=True, capture_stderr=True)
+        _run_ffmpeg(output.overwrite_output())
     except ffmpeg.Error as e:
         logger.error(f"Error building card_frame layout: {e.stderr.decode()}")
         raise
@@ -639,7 +668,7 @@ def crop_to_vertical_header_footer_frame(input_path: str, output_path: str,
         else:
             output = ffmpeg.output(composed, output_path, **output_options)
 
-        output.overwrite_output().run(capture_stdout=True, capture_stderr=True)
+        _run_ffmpeg(output.overwrite_output())
     except ffmpeg.Error as e:
         logger.error(f"Error building header_footer_frame layout: {e.stderr.decode()}")
         raise
@@ -734,7 +763,7 @@ def add_subtitles(video_path: str, srt_path: str, output_path: str,
     escaped_srt_path = escape_ffmpeg_filter_path(srt_path)
 
     try:
-        (
+        _run_ffmpeg(
             ffmpeg
             .input(video_path)
             .output(
@@ -742,7 +771,6 @@ def add_subtitles(video_path: str, srt_path: str, output_path: str,
                 vf=f"subtitles=filename='{escaped_srt_path}':force_style='Fontname={font},Fontsize={fontsize},PrimaryColour={fontcolor_ass},BackColour={boxcolor_ass},BorderStyle={3 if box else 1},Outline={2 if box else 0},Shadow=0,MarginV=20'"
             )
             .overwrite_output()
-            .run(capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
         logger.error(f"Error adding subtitles: {e.stderr.decode()}")
@@ -768,12 +796,11 @@ def add_styled_subtitles(video_path: str, ass_path: str, output_path: str) -> st
     escaped_ass_path = escape_ffmpeg_filter_path(ass_path)
 
     try:
-        (
+        _run_ffmpeg(
             ffmpeg
             .input(video_path)
             .output(output_path, vf=f"subtitles=filename='{escaped_ass_path}'")
             .overwrite_output()
-            .run(capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
         logger.error(f"Error adding styled subtitles: {e.stderr.decode()}")
@@ -855,7 +882,7 @@ def add_watermark(video_path: str, watermark_path: str, output_path: str,
         else:
             output = ffmpeg.output(joined, output_path)
 
-        output.overwrite_output().run(capture_stdout=True, capture_stderr=True)
+        _run_ffmpeg(output.overwrite_output())
     except ffmpeg.Error as e:
         logger.error(f"Error adding watermark: {e.stderr.decode()}")
         raise
@@ -901,13 +928,12 @@ def create_default_watermark() -> str:
         if fontfile:
             drawtext_kwargs['fontfile'] = fontfile
 
-        (
+        _run_ffmpeg(
             ffmpeg
             .input('color=c=white:s=200x50:d=1', f='lavfi')
             .drawtext(**drawtext_kwargs)
             .output(watermark_path, vframes=1)
             .overwrite_output()
-            .run(capture_stdout=True, capture_stderr=True)
         )
 
     return watermark_path
@@ -966,7 +992,7 @@ def add_title_overlay(video_path: str, output_path: str, title: str = None, cta:
             output = ffmpeg.output(video, input_stream.audio, output_path, vcodec='libx264', acodec='aac')
         else:
             output = ffmpeg.output(video, output_path, vcodec='libx264')
-        output.overwrite_output().run(capture_stdout=True, capture_stderr=True)
+        _run_ffmpeg(output.overwrite_output())
     except ffmpeg.Error as e:
         logger.error(f"Error adding title/cta overlay: {e.stderr.decode()}")
         raise
@@ -993,12 +1019,11 @@ def export_video(input_path: str, output_path: str,
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     
     try:
-        (
+        _run_ffmpeg(
             ffmpeg
             .input(input_path)
             .output(output_path, vcodec=vcodec, acodec=acodec, preset=preset, crf=crf)
             .overwrite_output()
-            .run(capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
         logger.error(f"Error exporting video: {e.stderr.decode()}")

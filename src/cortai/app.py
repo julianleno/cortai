@@ -19,7 +19,7 @@ from . import updater
 from . import i18n
 from .i18n import gettext as _
 from .config import config
-from .core import download_video, render_clip_from_source
+from .core import RenderCancelled, download_video, render_clip_from_source, set_cancel_check
 from .segmentation import flatten_words, slice_transcription
 from .subtitles import CAPTION_FONTS, CAPTION_PRESETS, CAPTION_PRESETS_METADATA, validate_caption_font
 import json
@@ -154,11 +154,17 @@ def _check_job_control_state(job_id) -> bool:
             continue
         return True
 
+def _job_cancelled(job_id) -> bool:
+    """Pausa não conta: só o cancelamento (ou o projeto apagado) interrompe o FFmpeg."""
+    job = db.get_job(config.DB_PATH, job_id)
+    return not job or job['status'] == 'cancelled'
+
 def process_suggestion_job(job_id, url, min_duration, max_duration, num_clips, language, template_id, vocabulary=None, caption_preset=None, casing_mode=None):
     """Fase 7: download once, transcribe the full video once (cached), ask
     for automatic clip suggestions (Fase 3, with local fallback), then render
     each suggested clip using the chosen template (Fase 6). `vocabulary`
     (Fase 9) auto-corrects misheard acronyms/proper nouns in the captions."""
+    set_cancel_check(lambda: _job_cancelled(job_id))
     try:
         if not _check_job_control_state(job_id): return
         db.update_job(config.DB_PATH, job_id, status='processing', progress=10)
@@ -263,6 +269,13 @@ def process_suggestion_job(job_id, url, min_duration, max_duration, num_clips, l
                     **render_kwargs,
                 )
                 db.update_clip(config.DB_PATH, clip_id, status='rendered', result_path=final_path)
+            except RenderCancelled:
+                logger.info("Job %s cancelado durante o render do clipe %s.", job_id, clip_id)
+                db.update_clip(config.DB_PATH, clip_id, status='cancelled')
+                partial_path = os.path.join(output_dir, result_filename)
+                if os.path.exists(partial_path):
+                    os.remove(partial_path)
+                return
             except Exception as e:
                 logger.error("Erro renderizando clipe %s: %s", clip_id, e, exc_info=True)
                 db.update_clip(config.DB_PATH, clip_id, status='failed', error=str(e))
@@ -282,6 +295,8 @@ def process_suggestion_job(job_id, url, min_duration, max_duration, num_clips, l
                     job_id, expected_count=locals().get('total') or len(clips), extra_error=e)
             else:
                 db.update_job(config.DB_PATH, job_id, status='failed', progress=100, error=str(e))
+    finally:
+        set_cancel_check(None)
 
 def rerender_clip_job(clip_id, video_path, template_id):
     """Re-renders a single clip with a different template. Reuses the
@@ -520,7 +535,7 @@ def resume_job(job_id):
 @app.route('/jobs/<job_id>/cancel', methods=['POST'])
 def cancel_job(job_id):
     job = db.get_job(config.DB_PATH, job_id)
-    if job:
+    if job and job['status'] in ('queued', 'processing', 'paused'):
         db.update_job(config.DB_PATH, job_id, status='cancelled')
         flash(_('Projeto cancelado. O historico foi preservado.'), 'info')
     return redirect(url_for('projects'))

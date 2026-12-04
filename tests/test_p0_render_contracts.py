@@ -17,6 +17,7 @@ from unittest import mock
 import pytest
 
 from cortai import app as app_module
+from cortai import core
 from cortai import db
 from cortai.face_tracking import compute_positioned_crop_window
 from cortai.subtitles import CAPTION_PRESETS, build_ass_subtitle
@@ -362,6 +363,40 @@ def test_worker_terminal_state_matches_clip_results_and_forwards_language(
         assert call.kwargs["target_height"] == 1080
         assert call.kwargs["layout"] == "center"
         assert call.kwargs["caption_font"] == "Impact"
+
+
+def test_worker_cancelled_during_render_keeps_job_cancelled(
+    app_env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, spoken_transcript: dict
+) -> None:
+    _create_worker_job(app_env)
+    partial = app_env.output / "clip_p0-worker-job_1.mp4"
+    checks = []
+
+    def render(*_args, **_kwargs):
+        partial.write_bytes(b"mp4 pela metade")
+        for status in ("processing", "paused", "cancelled"):  # pausar não mata o FFmpeg
+            db.update_job(app_env.db_path, "p0-worker-job", status=status)
+            checks.append(core._cancel_state.check())
+        raise app_module.RenderCancelled()
+
+    render_mock = mock.Mock(side_effect=render)
+    monkeypatch.setattr(app_module.transcription_module, "transcribe_video_file",
+                        mock.Mock(return_value=spoken_transcript))
+    monkeypatch.setattr(app_module.clip_selection, "suggest_clips_for_video",
+                        mock.Mock(return_value=_suggestions()))
+    monkeypatch.setattr(app_module, "render_clip_from_source", render_mock)
+
+    app_module.process_suggestion_job(
+        "p0-worker-job", "file://p0-worker-job.mp4", 1.0, 5.0, 2, None, None)
+
+    job = db.get_job(app_env.db_path, "p0-worker-job")
+    clips = db.list_clips_for_job(app_env.db_path, "p0-worker-job")
+    assert job["status"] == "cancelled"
+    assert [clip["status"] for clip in clips] == ["cancelled"]
+    assert render_mock.call_count == 1
+    assert not partial.exists()
+    assert checks == [False, False, True]
+    assert core._cancel_state.check is None
 
 
 def test_silent_worker_fails_before_suggestion_or_render(

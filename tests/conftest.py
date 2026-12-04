@@ -1,8 +1,14 @@
+import os
 import sys
+import tempfile
 
 import pytest
 
-from cortai import db
+# Antes de importar o cortai: app.py roda init_db(recover_orphans=True) na importação, e isso marcaria
+# como interrompidos os projetos em andamento no banco real de quem roda os testes.
+os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(prefix="cortai-testes-"), "cortai.db")
+
+from cortai import db  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

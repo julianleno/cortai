@@ -29,7 +29,7 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           python -m pip install . pyinstaller
           python -c "from cortai import __version__; assert __version__ == '1.7.1', __version__"
-          python build_exe.py
+          python -X utf8 build_exe.py
           python -c "from pathlib import Path; p = Path('dist/Cortai.exe'); assert p.stat().st_size > 1024 * 1024; assert p.open('rb').read(2) == b'MZ'"
           Get-FileHash -Algorithm SHA256 -LiteralPath dist/Cortai.exe
       - name: Publicar release com o executável anexado

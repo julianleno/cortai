@@ -1,0 +1,55 @@
+name: Publicar Cortaí 1.7.1
+on:
+  push:
+    branches: [build/release-v1.7.1]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      RELEASE_COMMIT: 8867eb8a3d07ad61d27e1b8128e7d0cddab53686
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8867eb8a3d07ad61d27e1b8128e7d0cddab53686
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          architecture: x64
+      - name: Compilar e verificar o executável
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m pip install . pyinstaller
+          python -c "from cortai import __version__; assert __version__ == '1.7.1', __version__"
+          python build_exe.py
+          python -c "from pathlib import Path; p = Path('dist/Cortai.exe'); assert p.stat().st_size > 1024 * 1024; assert p.open('rb').read(2) == b'MZ'"
+          Get-FileHash -Algorithm SHA256 -LiteralPath dist/Cortai.exe
+      - name: Publicar release com o executável anexado
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          git fetch origin main
+          git merge-base --is-ancestor $env:RELEASE_COMMIT FETCH_HEAD
+          @'
+          ## Correções
+          
+          - Cancelar um projeto interrompe o FFmpeg durante o processamento. Projetos já concluídos mantêm seu status.
+          - No Linux e no macOS, o inicializador verifica a versão do Python do ambiente virtual antes de instalar dependências. Obrigado, @victorhobdev, pela contribuição!
+          - Os testes usam um banco e pastas de armazenamento temporários.
+          
+          ## Como atualizar
+          
+          No Windows, clique em **Atualizar agora** no aplicativo ou baixe o **Cortai.exe** abaixo. Se você roda pelo código-fonte, use `git pull` e execute seu inicializador habitual.
+          '@ | Set-Content -Encoding utf8 release-notes.md
+          gh release create v1.7.1 dist/Cortai.exe --repo "$env:GITHUB_REPOSITORY" --target "$env:RELEASE_COMMIT" --title "Cortaí v1.7.1" --notes-file release-notes.md --draft
+          gh release edit v1.7.1 --repo "$env:GITHUB_REPOSITORY" --draft=false --latest

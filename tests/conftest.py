@@ -4,9 +4,11 @@ import tempfile
 
 import pytest
 
-# Antes de importar o cortai: app.py roda init_db(recover_orphans=True) na importação, e isso marcaria
-# como interrompidos os projetos em andamento no banco real de quem roda os testes.
-os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(prefix="cortai-testes-"), "cortai.db")
+# O app inicializa o banco na importação, antes de as fixtures rodarem.
+_storage_inicial = tempfile.TemporaryDirectory(prefix="cortai-testes-")
+os.environ["DB_PATH"] = os.path.join(_storage_inicial.name, "cortai.db")
+for _chave in ("YTDLP_OUTDIR", "OUTPUT_DIR", "TEMP_DIR"):
+    os.environ[_chave] = os.path.join(_storage_inicial.name, _chave.lower())
 
 from cortai import db  # noqa: E402
 

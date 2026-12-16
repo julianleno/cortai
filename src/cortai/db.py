@@ -199,9 +199,9 @@ def create_job(db_path: str, job_id: str, url: str, start_time: str, end_time: s
     return get_job(db_path, job_id)
 
 
-def update_job(db_path: str, job_id: str, **fields) -> None:
+def update_job(db_path: str, job_id: str, *, expected_statuses: tuple[str, ...] | None = None, **fields) -> bool:
     if not fields:
-        return
+        return False
     if "render_options" in fields:
         if "render_options_json" in fields:
             raise ValueError("Use apenas render_options ou render_options_json")
@@ -209,9 +209,15 @@ def update_job(db_path: str, job_id: str, **fields) -> None:
     fields["updated_at"] = time.time()
     columns = ", ".join(f"{key} = ?" for key in fields)
     values = list(fields.values()) + [job_id]
+    where = "id = ?"
+    if expected_statuses is not None:
+        placeholders = ", ".join("?" for _ in expected_statuses)
+        where += f" AND status IN ({placeholders})"
+        values.extend(expected_statuses)
     with closing(_connect(db_path)) as conn:
-        conn.execute(f"UPDATE jobs SET {columns} WHERE id = ?", values)
+        cursor = conn.execute(f"UPDATE jobs SET {columns} WHERE {where}", values)
         conn.commit()
+        return cursor.rowcount > 0
 
 
 def _with_parsed_job_payloads(job: dict) -> dict:

@@ -36,16 +36,21 @@ def _run_ffmpeg(stream):
     FFmpeg e levanta RenderCancelled se o job da thread for cancelado.
     Consulta o cancelamento no máximo 2x por segundo."""
     check = getattr(_cancel_state, 'check', None)
+    if check is None:
+        return stream.run(capture_stdout=True, capture_stderr=True)
     process = stream.run_async(pipe_stdout=True, pipe_stderr=True)
-    while True:
-        try:
-            out, err = process.communicate(timeout=0.5)
-            break
-        except subprocess.TimeoutExpired:
-            if check is not None and check():
-                process.kill()
-                process.communicate()
-                raise RenderCancelled()
+    try:
+        while True:
+            try:
+                out, err = process.communicate(timeout=0.5)
+                break
+            except subprocess.TimeoutExpired:
+                if check():
+                    raise RenderCancelled()
+    except BaseException:
+        process.kill()
+        process.communicate()
+        raise
     if process.returncode:
         raise ffmpeg.Error('ffmpeg', out, err)
     return out, err

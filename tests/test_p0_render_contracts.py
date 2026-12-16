@@ -399,6 +399,22 @@ def test_worker_cancelled_during_render_keeps_job_cancelled(
     assert core._cancel_state.check is None
 
 
+def test_finishing_job_preserves_concurrent_cancellation(
+    app_env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _create_worker_job(app_env)
+    derive_status = app_module._derive_terminal_job_status
+
+    def cancel_before_update(rendered_count, expected_count):
+        db.update_job(app_env.db_path, "p0-worker-job", status="cancelled")
+        return derive_status(rendered_count, expected_count)
+
+    monkeypatch.setattr(app_module, "_derive_terminal_job_status", cancel_before_update)
+    app_module._finish_job_from_clips("p0-worker-job", expected_count=1)
+
+    assert db.get_job(app_env.db_path, "p0-worker-job")["status"] == "cancelled"
+
+
 def test_silent_worker_fails_before_suggestion_or_render(
     app_env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
 ) -> None:

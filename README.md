@@ -6,7 +6,7 @@
 
 Transforme vídeos longos em clipes verticais (9:16) e horizontais (16:9) legendados, prontos para Shorts, TikTok e Reels. O Cortaí roda no seu computador e é gratuito.
 
-[![Versão 1.7.0](https://img.shields.io/badge/versão-1.7.0-FF6A2B)](https://github.com/julianleno/cortai/releases)
+[![Versão 1.7.1](https://img.shields.io/badge/versão-1.7.1-FF6A2B)](https://github.com/julianleno/cortai/releases)
 [![Licença GPL-3.0](https://img.shields.io/badge/licença-GPL--3.0-blue)](LICENSE)
 [![Testes](https://github.com/julianleno/cortai/actions/workflows/tests.yml/badge.svg)](https://github.com/julianleno/cortai/actions/workflows/tests.yml)
 
@@ -148,7 +148,7 @@ Com mais de uma chave, o Cortaí tenta nesta ordem: Gemini, OpenAI, Anthropic e 
 Uma vez por dia, o Cortaí consulta a última release pública do Cortaí no GitHub. Nada seu é enviado nessa consulta. Quando há versão nova, ele mostra um aviso com as novidades. No `Cortai.exe`, o botão **Atualizar agora** baixa a versão nova e reabre o app. Pelo código-fonte, rode `git pull`. Para desligar a checagem, defina `CORTAI_CHECAR_ATUALIZACAO=0`.
 
 <p align="center">
-  <a href="docs/screenshots/versao-nova.png"><img src="docs/screenshots/versao-nova.png" alt="Aviso de versão nova: faixa no topo e janela com o título Versão 1.7.0 disponível, a lista de novidades e correções, e os botões Depois e Atualizar agora" width="80%"></a>
+  <a href="docs/screenshots/versao-nova.png"><img src="docs/screenshots/versao-nova.png" alt="Aviso de versão nova: faixa no topo e janela com o título Versão 1.7.1 disponível, a lista de novidades e correções, e os botões Depois e Atualizar agora" width="80%"></a>
 </p>
 
 ## Configuração
@@ -238,7 +238,7 @@ O script instala o PyInstaller, se faltar, e salva o executável em `dist\Cortai
 
 1. Atualize `version` no `pyproject.toml` e `__version__` em `src/cortai/__init__.py`.
 2. Gere o `Cortai.exe`.
-3. Crie a release no GitHub com a tag `vX.Y.Z`, por exemplo `v1.7.0`.
+3. Crie a release no GitHub com a tag `vX.Y.Z`, por exemplo `v1.7.1`.
 4. Anexe o executável com o nome exato `Cortai.exe`. Sem esse arquivo, o botão **Atualizar agora** não funciona.
 5. Publique a release. Rascunhos (draft) não aparecem para os usuários.
 
@@ -246,7 +246,7 @@ As notas da release viram o aviso de versão nova dentro do app. Escreva as nota
 
 ## Histórico de versões
 
-- **v1.7.0**
+- **v1.7.1**
   - Interface em inglês, com escolha de idioma nas Configurações.
   - Botões **Relatar bug** e **Enviar sugestão** no rodapé, que abrem o formulário no GitHub já com a versão e o sistema.
   - A lista de templates mostra o nome certo de todos os estilos de legenda.

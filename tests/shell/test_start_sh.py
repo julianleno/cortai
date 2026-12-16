@@ -1,9 +1,15 @@
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
+
+
+pytestmark = pytest.mark.skipif(
+    sys.platform not in {"linux", "darwin"}, reason="start.sh targets Linux and macOS"
+)
 
 
 @pytest.mark.parametrize(

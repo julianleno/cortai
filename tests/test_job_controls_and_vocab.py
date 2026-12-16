@@ -56,6 +56,14 @@ class TestJobControlsAndVocab(unittest.TestCase):
         self.assertIsNotNone(job)
         self.assertEqual(job["status"], "cancelled")
 
+    def test_cancel_does_not_touch_finished_job(self):
+        for final_status in ("completed", "partial", "failed"):
+            db.update_job(self.config_module.config.DB_PATH, self.job_id, status=final_status)
+            res = self.client.post(f"/jobs/{self.job_id}/cancel", follow_redirects=True)
+            self.assertEqual(res.status_code, 200)
+            job = db.get_job(self.config_module.config.DB_PATH, self.job_id)
+            self.assertEqual(job["status"], final_status)
+
 
 if __name__ == "__main__":
     unittest.main()

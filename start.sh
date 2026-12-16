@@ -70,6 +70,13 @@ if [ ! -x "$venv_python" ]; then
         python3 -m venv .venv
     fi
 fi
+if ! "$venv_python" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'; then
+    venv_version=$("$venv_python" --version 2>&1 || echo "versão desconhecida")
+    fail "Python 3.12 ou mais recente é necessário no .venv (encontrado: $venv_version)."
+    echo "  Atualize o arquivo .python-version para 3.12 ou mais recente e recrie o .venv."
+    echo "  Com uv, selecione a versão com: uv python pin 3.12"
+    exit 1
+fi
 ok "Ambiente virtual pronto"
 
 step "Instalando/atualizando dependências"

@@ -2,6 +2,7 @@ import io
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from cortai import app as app_module
 from cortai import db
@@ -51,11 +52,15 @@ class TestCaptionPresetsUI(unittest.TestCase):
             self.assertIn("description", meta)
 
     def test_index_renders_caption_presets_selector(self):
-        response = self.client.get("/")
+        with patch.object(app_module.preparo, "needs_setup", return_value=False):
+            response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("Estilo da legenda".encode(), response.data)
         self.assertIn(b"Karaoke Destaque", response.data)
         self.assertIn(b"progressive-word-highlight", response.data)
+        self.assertIn(b'data-case="uppercase">AMARELO COM CONTORNO', response.data)
+        self.assertIn(b'data-case="titlecase" hidden>Amarelo com Contorno', response.data)
+        self.assertIn(b'Texto com <span style="color: #ffff00;">Palavra</span>', response.data)
 
     def test_render_kwargs_for_template_applies_caption_preset_override(self):
         kwargs = app_module._render_kwargs_for_template(None, caption_preset_override="yellow-bold")

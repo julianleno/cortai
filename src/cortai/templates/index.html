@@ -144,7 +144,7 @@
                     <div>
                         <input type="radio" class="ct-opt-input" name="caption_preset" id="preset-radio-{{ preset_key }}" value="{{ preset_key }}" data-label="{{ _(preset_info.label) }}" {{ 'checked' if loop.first }} autocomplete="off">
                         <label class="ct-opt ct-opt-col" for="preset-radio-{{ preset_key }}" title="{{ _(preset_info.description) }}">
-                            <span class="ct-cap" aria-hidden="true"><span class="ct-cap-text" style="{{ preset_info.css }}">{{ preset_info.sample|safe }}</span></span>
+                            <span class="ct-cap" aria-hidden="true"><span class="ct-cap-text" style="{{ preset_info.css }}"><span data-case="uppercase">{{ preset_info.sample|safe }}</span><span data-case="titlecase" hidden>{{ titlecase_sample(preset_info.sample)|safe }}</span></span></span>
                             <span class="ct-opt-title ct-cap-label">{{ _(preset_info.label) }}</span>
                         </label>
                     </div>
@@ -279,6 +279,16 @@ function updateFileLabel(input) {
         : (n === 1 ? input.files[0].name : {{ _('{n} vídeos selecionados')|tojson }}.replace('{n}', n));
 }
 
+function updateCaptionCasing() {
+    const mode = form.elements.casing_mode.value;
+    form.querySelectorAll('.ct-cap-text').forEach(preview => {
+        preview.style.textTransform = mode === 'titlecase' ? 'none' : '';
+        preview.querySelectorAll('[data-case]').forEach(sample => {
+            sample.hidden = sample.dataset.case !== mode;
+        });
+    });
+}
+
 function updateCaptionFont() {
     document.getElementById('newCutForm').style.setProperty('--cap-font', "'" + document.getElementById('caption_font').value + "'");
     updateSummary();
@@ -385,6 +395,10 @@ document.addEventListener('DOMContentLoaded', function() {
     toggleSourceInput();
     toggleAspectRatioLimits();
     updateCaptionFont();
+    form.querySelectorAll('[name="casing_mode"]').forEach(input => {
+        input.addEventListener('change', updateCaptionCasing);
+    });
+    updateCaptionCasing();
     showStep(0, false);
 });
 </script>

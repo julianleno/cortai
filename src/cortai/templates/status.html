@@ -44,6 +44,20 @@
         </div>
     </div>
 
+    {% if job.selection_engine == 'local_fallback' %}
+    <div class="alert alert-warning border-0 rounded-4 shadow-sm p-3 mb-0" role="status">
+        <i class="fas fa-triangle-exclamation me-2"></i><strong>{{ _('A IA não respondeu.') }}</strong>
+        {{ _('Os cortes foram escolhidos pelas regras locais; títulos e notas são genéricos.') }}
+        {% if job.selection_warning %}<span>{{ job.selection_warning|redact }}</span>{% endif %}
+        <a href="{{ url_for('settings_route') }}">{{ _('Verificar chaves de API em Configurações') }}</a>
+    </div>
+    {% elif job.selection_engine == 'ai' and job.selection_warning %}
+    <div class="alert alert-info border-0 rounded-4 shadow-sm p-3 mb-0" role="status">
+        <i class="fas fa-circle-info me-2"></i>{{ _('Cortes escolhidos por {provedor}.', provedor=job.selection_provider) }}
+        {{ _('Antes, falhou:') }} {{ job.selection_warning|redact }}
+    </div>
+    {% endif %}
+
     {% if job.status in ('queued', 'processing', 'paused') %}
     <!-- Progresso: anel + etapas -->
     <section class="ct-section d-flex flex-wrap align-items-center gap-4" style="padding: 28px;" aria-labelledby="stage-status-title">
@@ -85,16 +99,16 @@
     </div>
     {% elif job.status == 'interrupted' %}
     <div class="alert alert-warning border-0 rounded-4 shadow-sm p-3 mb-0">
-        <i class="fas fa-plug me-2"></i><strong>{{ _('Processamento interrompido:') }}</strong> {{ job.error or _('O aplicativo foi reiniciado durante este projeto.') }}
+        <i class="fas fa-plug me-2"></i><strong>{{ _('Processamento interrompido:') }}</strong> {{ (job.error|redact) or _('O aplicativo foi reiniciado durante este projeto.') }}
     </div>
     {% elif job.status == 'failed' %}
     <div class="alert alert-danger border-0 rounded-4 shadow-sm p-3 mb-0">
-        <i class="fas fa-exclamation-triangle me-2"></i><strong>{{ _('Erro no processamento:') }}</strong> {{ job.error }}
+        <i class="fas fa-exclamation-triangle me-2"></i><strong>{{ _('Erro no processamento:') }}</strong> {{ job.error|redact }}
     </div>
     {% elif job.status == 'partial' %}
     <div class="alert alert-warning border-0 rounded-4 shadow-sm p-3 mb-0">
         <i class="fas fa-exclamation-circle me-2"></i><strong>{{ _('Processamento parcial:') }}</strong>
-        {{ _('{n} de {total} clipe(s) foram gerados.', n=rendered_count, total=clips|length) }} {{ job.error or '' }}
+        {{ _('{n} de {total} clipe(s) foram gerados.', n=rendered_count, total=clips|length) }} {{ (job.error|redact) or '' }}
     </div>
     {% elif job.status == 'completed' %}
     <div class="ct-note align-items-center" style="font-size: 0.95rem;">
@@ -122,7 +136,7 @@
                         {% elif clip.status == 'failed' %}
                         <div class="ct-clip-ph" style="border: 1px dashed var(--border-dark); color: #FCA5A5;">
                             <i class="fas fa-exclamation-triangle fa-lg" aria-hidden="true"></i>
-                            <span>{{ clip.error or _('Falha ao renderizar') }}</span>
+                            <span>{{ (clip.error|redact) or _('Falha ao renderizar') }}</span>
                         </div>
                         {% else %}
                         <div class="ct-clip-ph" style="border: 1px dashed var(--border-dark); color: var(--text-muted);">

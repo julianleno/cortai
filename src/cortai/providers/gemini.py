@@ -5,7 +5,9 @@ import time
 
 import httpx
 
-from .base import ProviderResponseInvalid, ProviderUnavailable, validate_clip_suggestions_schema
+from ..redaction import redact
+from .base import (ProviderResponseInvalid, ProviderUnavailable, http_error_reason,
+                   validate_clip_suggestions_schema)
 from .prompt import CLIP_SUGGESTION_JSON_SCHEMA, build_suggestion_prompt
 
 logger = logging.getLogger(__name__)
@@ -47,15 +49,22 @@ class GeminiProvider:
         last_error = None
         for attempt in range(1, self.max_retries + 2):
             try:
+                # Chave no header, nunca na URL: URL com ?key= vaza em
+                # log de biblioteca HTTP e em mensagem de exceção (#5).
                 response = httpx.post(
                     f"{API_BASE}/{self.model}:generateContent",
-                    params={"key": self.api_key},
+                    headers={"x-goog-api-key": self.api_key},
                     json=payload,
                     timeout=self.timeout_seconds,
                 )
             except httpx.HTTPError as exc:
-                last_error = ProviderUnavailable(f"Falha de rede ao chamar Gemini: {exc}")
-                logger.warning("Gemini attempt %d/%d failed: %s", attempt, self.max_retries + 1, exc)
+                last_error = ProviderUnavailable(
+                    f"Falha de rede ao chamar Gemini: {redact(exc)}",
+                    reason=("tempo de resposta esgotado"
+                            if isinstance(exc, httpx.TimeoutException)
+                            else "falha de conexão"),
+                )
+                logger.warning("Gemini attempt %d/%d failed: %s", attempt, self.max_retries + 1, redact(exc))
                 self._sleep_before_retry(attempt)
                 continue
 
@@ -70,14 +79,20 @@ class GeminiProvider:
 
             if response.status_code in RETRYABLE_STATUS_CODES:
                 last_error = ProviderUnavailable(
-                    f"Gemini respondeu {response.status_code}: {response.text[:200]}"
+                    f"Gemini respondeu {response.status_code}: {redact(response.text[:200])}",
+                    status_code=response.status_code,
+                    reason=http_error_reason(response.status_code, response.text),
                 )
                 logger.warning("Gemini attempt %d/%d got status %d, retrying",
                                 attempt, self.max_retries + 1, response.status_code)
                 self._sleep_before_retry(attempt)
                 continue
 
-            raise ProviderUnavailable(f"Gemini respondeu {response.status_code}: {response.text[:200]}")
+            raise ProviderUnavailable(
+                f"Gemini respondeu {response.status_code}: {redact(response.text[:200])}",
+                status_code=response.status_code,
+                reason=http_error_reason(response.status_code, response.text),
+            )
 
         raise last_error or ProviderUnavailable("Gemini indisponivel apos retries")
 

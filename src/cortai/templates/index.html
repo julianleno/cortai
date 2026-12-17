@@ -211,13 +211,19 @@
                     <div><dt>{{ _('Enquadramento') }}</dt><dd id="sum-layout">{{ _('Segue o rosto') }}</dd></div>
                     <div><dt>{{ _('Legenda') }}</dt><dd id="sum-caption">—</dd></div>
                     <div><dt>{{ _('Clipes') }}</dt><dd id="sum-clips">{{ _('{n} de {min} a {max} s', n=3, min=15, max=60) }}</dd></div>
-                    <div><dt>{{ _('Seleção') }}</dt><dd>{{ _('Com IA') if ai_enabled else _('Regras locais') }}</dd></div>
+                    <div><dt>{{ _('Seleção') }}</dt><dd>{% if not ai_enabled %}{{ _('Regras locais') }}{% elif last_selection and last_selection.selection_engine == 'local_fallback' %}{{ _('IA configurada, mas o último corte usou regras locais') }}{% elif last_selection and last_selection.selection_engine == 'ai' %}{{ _('Com IA ({provedor})', provedor=last_selection.selection_provider) }}{% else %}{{ _('IA configurada') }}{% endif %}</dd></div>
                 </dl>
                 <button type="submit" class="btn btn-caju btn-lg d-flex align-items-center justify-content-center gap-2" style="min-height: 54px;" id="btnGenerate">
                     {{ _('Gerar cortes') }} <i class="fas fa-arrow-right" aria-hidden="true"></i>
                 </button>
                 <p class="ct-hint mb-0 text-center" id="quickHint">{{ _('Já pode gerar: as próximas etapas têm escolhas prontas.') }}</p>
             </div>
+            {% if ai_enabled and last_selection and last_selection.selection_engine == 'local_fallback' %}
+            <div class="ct-note">
+                <i class="fas fa-triangle-exclamation mt-1" style="color: var(--mar-text);" aria-hidden="true"></i>
+                <p class="mb-0">{{ _('A IA não respondeu no último corte.') }}{% if last_selection.selection_warning %} {{ last_selection.selection_warning|redact }}.{% endif %} <a href="{{ url_for('settings_route') }}" class="text-caju">{{ _('Verificar chaves de API em Configurações') }}</a></p>
+            </div>
+            {% endif %}
             {% if not ai_enabled %}
             <div class="ct-note">
                 <i class="fas fa-circle-info mt-1" style="color: var(--mar-text);" aria-hidden="true"></i>

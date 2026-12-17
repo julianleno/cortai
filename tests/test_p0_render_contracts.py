@@ -17,6 +17,7 @@ from unittest import mock
 import pytest
 
 from cortai import app as app_module
+from cortai import clip_selection
 from cortai import core
 from cortai import db
 from cortai.face_tracking import compute_positioned_crop_window
@@ -326,7 +327,8 @@ def test_worker_terminal_state_matches_clip_results_and_forwards_language(
 ) -> None:
     source, options = _create_worker_job(app_env)
     transcribe = mock.Mock(return_value=spoken_transcript)
-    suggest = mock.Mock(return_value=_suggestions())
+    suggest = mock.Mock(return_value=clip_selection.SelectionOutcome(
+        _suggestions(), clip_selection.ENGINE_LOCAL))
     outcome_iter = iter(outcomes)
 
     def render(*_args, **_kwargs):
@@ -336,7 +338,7 @@ def test_worker_terminal_state_matches_clip_results_and_forwards_language(
 
     render_mock = mock.Mock(side_effect=render)
     monkeypatch.setattr(app_module.transcription_module, "transcribe_video_file", transcribe)
-    monkeypatch.setattr(app_module.clip_selection, "suggest_clips_for_video", suggest)
+    monkeypatch.setattr(app_module.clip_selection, "select_clips", suggest)
     monkeypatch.setattr(app_module, "render_clip_from_source", render_mock)
 
     app_module.process_suggestion_job(
@@ -382,8 +384,9 @@ def test_worker_cancelled_during_render_keeps_job_cancelled(
     render_mock = mock.Mock(side_effect=render)
     monkeypatch.setattr(app_module.transcription_module, "transcribe_video_file",
                         mock.Mock(return_value=spoken_transcript))
-    monkeypatch.setattr(app_module.clip_selection, "suggest_clips_for_video",
-                        mock.Mock(return_value=_suggestions()))
+    monkeypatch.setattr(app_module.clip_selection, "select_clips",
+                        mock.Mock(return_value=clip_selection.SelectionOutcome(
+                            _suggestions(), clip_selection.ENGINE_LOCAL)))
     monkeypatch.setattr(app_module, "render_clip_from_source", render_mock)
 
     app_module.process_suggestion_job(
@@ -430,7 +433,7 @@ def test_silent_worker_fails_before_suggestion_or_render(
     suggest = mock.Mock()
     render = mock.Mock()
     monkeypatch.setattr(app_module.transcription_module, "transcribe_video_file", transcribe)
-    monkeypatch.setattr(app_module.clip_selection, "suggest_clips_for_video", suggest)
+    monkeypatch.setattr(app_module.clip_selection, "select_clips", suggest)
     monkeypatch.setattr(app_module, "render_clip_from_source", render)
 
     app_module.process_suggestion_job(

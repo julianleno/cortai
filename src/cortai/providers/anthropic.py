@@ -3,7 +3,9 @@ import json
 import logging
 import httpx
 
-from .base import ProviderError, ProviderUnavailable, validate_clip_suggestions_schema
+from ..redaction import redact
+from .base import (ProviderError, ProviderUnavailable, http_error_reason,
+                   validate_clip_suggestions_schema)
 from .prompt import build_suggestion_prompt
 
 logger = logging.getLogger(__name__)
@@ -49,7 +51,11 @@ class AnthropicProvider:
         try:
             response = httpx.post(API_URL, json=payload, headers=headers, timeout=self.timeout_seconds)
             if response.status_code != 200:
-                raise ProviderError(f"Anthropic HTTP {response.status_code}: {response.text}")
+                raise ProviderError(
+                    f"Anthropic HTTP {response.status_code}: {redact(response.text[:200])}",
+                    status_code=response.status_code,
+                    reason=http_error_reason(response.status_code, response.text),
+                )
 
             data = response.json()
             stop_reason = data.get("stop_reason")
@@ -65,6 +71,8 @@ class AnthropicProvider:
 
             parsed_json = json.loads(content)
             return validate_clip_suggestions_schema(parsed_json)
+        except ProviderError:
+            raise
         except Exception as exc:
-            logger.error("Erro na requisicao Anthropic: %s", exc)
-            raise ProviderError(f"Falha no provedor Anthropic: {exc}") from exc
+            logger.error("Erro na requisicao Anthropic: %s", redact(exc))
+            raise ProviderError(f"Falha no provedor Anthropic: {redact(exc)}") from exc

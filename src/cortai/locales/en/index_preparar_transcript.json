@@ -130,5 +130,10 @@
   "Palavra em": "Word at",
   "Tempo no clipe: {inicio}s a {fim}s": "Time in clip: {inicio}s to {fim}s",
   "Nenhuma palavra encontrada neste clipe.": "No words found in this clip.",
-  "Salvar e re-renderizar": "Save and re-render"
+  "Salvar e re-renderizar": "Save and re-render",
+  "IA configurada, mas o último corte usou regras locais": "AI configured, but the last run used local rules",
+  "Com IA ({provedor})": "With AI ({provedor})",
+  "IA configurada": "AI configured",
+  "A IA não respondeu no último corte.": "AI did not respond on the last run.",
+  "Verificar chaves de API em Configurações": "Check API keys in Settings"
 }

@@ -142,5 +142,10 @@
   "BRILHO NEON ROSA": "PINK NEON GLOW",
   "A <span style=\"background: #f8dc4a; color: #171717; padding: 0 3px; text-shadow: none;\">PALAVRA</span> FALADA": "THE SPOKEN <span style=\"background: #f8dc4a; color: #171717; padding: 0 3px; text-shadow: none;\">WORD</span>",
   "TEXTO NA <span style=\"color: #f9ca4c;\">CAIXA</span> ESCURA": "TEXT IN THE DARK <span style=\"color: #f9ca4c;\">BOX</span>",
-  "FRASE COM <span style=\"font-family: Georgia, serif; font-style: italic; color: #ec3533;\">SERIFA</span>": "PHRASE WITH <span style=\"font-family: Georgia, serif; font-style: italic; color: #ec3533;\">SERIF</span>"
+  "FRASE COM <span style=\"font-family: Georgia, serif; font-style: italic; color: #ec3533;\">SERIFA</span>": "PHRASE WITH <span style=\"font-family: Georgia, serif; font-style: italic; color: #ec3533;\">SERIF</span>",
+  "A IA não respondeu.": "AI did not respond.",
+  "Os cortes foram escolhidos pelas regras locais; títulos e notas são genéricos.": "Clips were picked by local rules; titles and scores are generic.",
+  "Verificar chaves de API em Configurações": "Check API keys in Settings",
+  "Cortes escolhidos por {provedor}.": "Clips picked by {provedor}.",
+  "Antes, falhou:": "Before that, this failed:"
 }

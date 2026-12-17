@@ -6,6 +6,8 @@ regras locais (segmentation.py) sem realizar chamadas externas.
 """
 import logging
 import os
+from collections.abc import Callable
+
 from .providers.base import ProviderError
 from .providers.gemini import GeminiProvider
 from .providers.openai import OpenAIProvider
@@ -87,7 +89,8 @@ def suggest_clips(transcription: dict, min_duration: float, max_duration: float,
                     gemini_api_key: str = None, nvidia_api_key: str = None,
                     openai_api_key: str = None, anthropic_api_key: str = None,
                     gemini_model: str = None, nvidia_model: str = None,
-                    openai_model: str = None, anthropic_model: str = None) -> list[dict]:
+                    openai_model: str = None, anthropic_model: str = None,
+                    on_fallback: Callable[[str], None] | None = None) -> list[dict]:
     """Orquestra a busca pelos melhores trechos.
     Verifica se há chaves salvas no banco de dados SQLite (tabela settings)
     ou nas variáveis de ambiente. Se NENHUMA chave for configurada, roda 100% local!"""
@@ -115,6 +118,7 @@ def suggest_clips(transcription: dict, min_duration: float, max_duration: float,
     if nvidia_key:
         providers.append(NvidiaNimProvider(nvidia_key, model=nvidia_m))
 
+    failures = []
     for provider in providers:
         try:
             logger.info("Tentando selecao com provedor IA: %s", provider.name)
@@ -124,11 +128,20 @@ def suggest_clips(transcription: dict, min_duration: float, max_duration: float,
                 for clip in reconciled:
                     clip["source"] = provider.name
                 return reconciled[:max_clips]
+            failures.append(f"{provider.name}: sem sugestões válidas")
             logger.warning("Provedor %s respondeu mas nenhuma sugestao passou na reconciliacao", provider.name)
         except ProviderError as exc:
-            logger.warning("Provedor %s falhou: %s", provider.name, exc)
+            reason = {
+                401: "chave inválida", 402: "créditos esgotados",
+                403: "acesso negado", 429: "limite de requisições atingido",
+            }.get(exc.status_code, "provedor indisponível")
+            status = f"HTTP {exc.status_code}, " if exc.status_code else ""
+            failures.append(f"{provider.name}: {status}{reason}")
+            logger.warning("Provedor falhou: %s", failures[-1])
             continue
 
+    if failures and on_fallback:
+        on_fallback(" | ".join(failures))
     logger.info("Nenhuma chave de API configurada/disponivel — executando 100% OFFLINE / LOCAL")
     local_candidates = generate_candidate_clips(transcription, min_duration, max_duration, max_clips=max_clips)
     return [local_candidate_to_suggestion(c) for c in local_candidates]

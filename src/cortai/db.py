@@ -76,6 +76,7 @@ CREATE TABLE IF NOT EXISTS transcripts (
 # is enough here -- no real user data exists yet to warrant a full migration
 # framework.
 _JOBS_NEW_COLUMNS = {
+    "selection_warning": "TEXT",
     "source_video_path": "TEXT",
     "vocabulary_json": "TEXT",
     "language": "TEXT",

@@ -44,6 +44,12 @@
         </div>
     </div>
 
+    {% if job.selection_warning %}
+    <div class="alert alert-warning" role="status">
+        {{ _('A seleção por IA falhou. O motor local foi usado.') }} {{ job.selection_warning }}
+    </div>
+    {% endif %}
+
     {% if job.status in ('queued', 'processing', 'paused') %}
     <!-- Progresso: anel + etapas -->
     <section class="ct-section d-flex flex-wrap align-items-center gap-4" style="padding: 28px;" aria-labelledby="stage-status-title">

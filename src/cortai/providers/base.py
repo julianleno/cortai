@@ -10,6 +10,10 @@ crashing the job.
 class ProviderError(Exception):
     """Base class for all provider failures (network, auth, invalid response)."""
 
+    def __init__(self, message: str, *, status_code: int | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+
 
 class ProviderUnavailable(ProviderError):
     """Provider could not be reached or is not configured (e.g. missing API key)."""

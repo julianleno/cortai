@@ -220,8 +220,10 @@ def process_suggestion_job(job_id, url, min_duration, max_duration, num_clips, l
         db.update_job(config.DB_PATH, job_id, progress=40)
         logger.info("Fase 7 suggestion job: gerando %d sugestoes de clipes (%ss - %ss)",
                     num_clips, min_duration, max_duration)
+        db.update_job(config.DB_PATH, job_id, selection_warning=None)
         suggestions = clip_selection.suggest_clips_for_video(
             full_transcription, min_duration=min_duration, max_duration=max_duration,
+            on_fallback=lambda message: db.update_job(config.DB_PATH, job_id, selection_warning=message),
             max_clips=num_clips, language=language,
             gemini_api_key=config.GEMINI_API_KEY, nvidia_api_key=config.NVIDIA_NIM_API_KEY,
             gemini_model=config.GEMINI_MODEL, nvidia_model=config.NVIDIA_NIM_MODEL,

@@ -76,14 +76,14 @@ class NvidiaNimProvider:
 
             if response.status_code in RETRYABLE_STATUS_CODES:
                 last_error = ProviderUnavailable(
-                    f"NVIDIA NIM respondeu {response.status_code}: {response.text[:200]}"
+                    f"NVIDIA NIM respondeu {response.status_code}: {response.text[:200]}", status_code=response.status_code
                 )
                 logger.warning("NVIDIA NIM attempt %d/%d got status %d, retrying",
                                 attempt, self.max_retries + 1, response.status_code)
                 self._sleep_before_retry(attempt)
                 continue
 
-            raise ProviderUnavailable(f"NVIDIA NIM respondeu {response.status_code}: {response.text[:200]}")
+            raise ProviderUnavailable(f"NVIDIA NIM respondeu {response.status_code}: {response.text[:200]}", status_code=response.status_code)
 
         raise last_error or ProviderUnavailable("NVIDIA NIM indisponivel apos retries")
 

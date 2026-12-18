@@ -121,11 +121,15 @@ class TestSuggestClipsFallbackChain(unittest.TestCase):
     def test_local_fallback_reports_status_without_response_body(self):
         warning = mock.Mock()
         response = mock.Mock(status_code=402, text="private response")
-        with mock.patch("cortai.providers.gemini.httpx.post", return_value=response):
+        with (
+            mock.patch("cortai.providers.gemini.httpx.post", return_value=response),
+            self.assertLogs("cortai.clip_selection", level="WARNING") as logs,
+        ):
             clip_selection.suggest_clips(
                 self.transcription, min_duration=1.0, max_duration=6.0,
                 gemini_api_key="fake", on_fallback=warning,
             )
+        self.assertNotIn(response.text, "\n".join(logs.output))
         warning.assert_called_once_with("Gemini: créditos esgotados (HTTP 402)")
 
     def test_both_providers_failing_falls_back_to_local(self):

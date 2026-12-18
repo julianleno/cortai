@@ -52,7 +52,7 @@ class AnthropicProvider:
             response = httpx.post(API_URL, json=payload, headers=headers, timeout=self.timeout_seconds)
             if response.status_code != 200:
                 raise ProviderError(
-                    f"Anthropic HTTP {response.status_code}: {redact(response.text[:200])}",
+                    f"Anthropic HTTP {response.status_code}",
                     status_code=response.status_code,
                     reason=http_error_reason(response.status_code, response.text),
                 )

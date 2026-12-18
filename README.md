@@ -296,6 +296,7 @@ Obrigado a cada pessoa que deixou o Cortaí melhor:
 
 - [@MarioZhang420](https://github.com/MarioZhang420): guia do Deno para os downloads do YouTube ([#8](https://github.com/julianleno/cortai/pull/8)), a primeira contribuição da comunidade.
 - [@m94azm](https://github.com/m94azm): nome certo de todos os estilos de legenda na lista de templates ([#12](https://github.com/julianleno/cortai/pull/12)).
+- [@victorhobdev](https://github.com/victorhobdev) contribuiu com o aviso de seleção por regras locais ([#23](https://github.com/julianleno/cortai/pull/23)) e corrigiu a prévia das legendas em Título Gramatical ([#24](https://github.com/julianleno/cortai/pull/24)).
 
 Teve um PR aceito? Seu nome entra nesta lista.
 

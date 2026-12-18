@@ -22,7 +22,7 @@ from .redaction import install_log_redaction, redact
 from .config import config
 from .core import RenderCancelled, download_video, render_clip_from_source, set_cancel_check
 from .segmentation import flatten_words, slice_transcription
-from .subtitles import CAPTION_FONTS, CAPTION_PRESETS, CAPTION_PRESETS_METADATA, validate_caption_font
+from .subtitles import CAPTION_FONTS, CAPTION_PRESETS, CAPTION_PRESETS_METADATA, titlecase_sample, validate_caption_font
 import json
 import uuid
 from urllib.parse import urlencode, urlparse
@@ -382,7 +382,7 @@ def index():
         return redirect(url_for('preparar'))
     templates_available = db.list_templates(config.DB_PATH)
     # Mesma resolução de chaves que clip_selection.suggest_clips_for_video (banco, depois .env).
-    ai_enabled = any(db.get_setting(config.DB_PATH, key, fallback) for key, fallback in (
+    ai_enabled = any((db.get_setting(config.DB_PATH, key, fallback) or "").strip() for key, fallback in (
         ("gemini_api_key", config.GEMINI_API_KEY),
         ("openai_api_key", os.getenv("OPENAI_API_KEY")),
         ("anthropic_api_key", os.getenv("ANTHROPIC_API_KEY")),
@@ -391,6 +391,7 @@ def index():
     return render_template(
         'index.html', templates=templates_available,
         caption_presets=CAPTION_PRESETS_METADATA, caption_fonts=CAPTION_FONTS,
+        titlecase_sample=titlecase_sample,
         ai_enabled=ai_enabled,
         # Issue #5: a home mostra o que aconteceu no último corte, não
         # só se existe chave configurada.

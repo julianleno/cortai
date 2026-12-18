@@ -104,17 +104,29 @@ class TestSuggestClipsFallbackChain(unittest.TestCase):
         self.assertEqual(result[0]["source"], "gemini")
 
     def test_gemini_failure_falls_back_to_nvidia(self):
+        warning = mock.Mock()
         fake_clips = [{"start": 0.2, "end": 5.3, "title": "T", "hook": "H",
                         "justificativa": "J", "clip_score": 8.0}]
         with mock.patch.object(GeminiProvider, "suggest_clips", side_effect=ProviderUnavailable("boom")), \
              mock.patch.object(NvidiaNimProvider, "suggest_clips", return_value=fake_clips) as nvidia_mock:
             result = clip_selection.suggest_clips(
                 self.transcription, min_duration=1.0, max_duration=6.0,
-                gemini_api_key="fake-gemini-key", nvidia_api_key="fake-nvidia-key",
+                gemini_api_key="fake-gemini-key", on_fallback=warning, nvidia_api_key="fake-nvidia-key",
             )
+        warning.assert_not_called()
         nvidia_mock.assert_called_once()
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["source"], "nvidia_nim")
+
+    def test_local_fallback_reports_status_without_response_body(self):
+        warning = mock.Mock()
+        response = mock.Mock(status_code=402, text="private response")
+        with mock.patch("cortai.providers.gemini.httpx.post", return_value=response):
+            clip_selection.suggest_clips(
+                self.transcription, min_duration=1.0, max_duration=6.0,
+                gemini_api_key="fake", on_fallback=warning,
+            )
+        warning.assert_called_once_with("Gemini: créditos esgotados (HTTP 402)")
 
     def test_both_providers_failing_falls_back_to_local(self):
         with mock.patch.object(GeminiProvider, "suggest_clips", side_effect=ProviderUnavailable("boom")), \

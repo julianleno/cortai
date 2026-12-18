@@ -83,7 +83,7 @@ class NvidiaNimProvider:
 
             if response.status_code in RETRYABLE_STATUS_CODES:
                 last_error = ProviderUnavailable(
-                    f"NVIDIA NIM respondeu {response.status_code}: {redact(response.text[:200])}",
+                    f"NVIDIA NIM respondeu {response.status_code}",
                     status_code=response.status_code,
                     reason=http_error_reason(response.status_code, response.text),
                 )
@@ -93,7 +93,7 @@ class NvidiaNimProvider:
                 continue
 
             raise ProviderUnavailable(
-                f"NVIDIA NIM respondeu {response.status_code}: {redact(response.text[:200])}",
+                f"NVIDIA NIM respondeu {response.status_code}",
                 status_code=response.status_code,
                 reason=http_error_reason(response.status_code, response.text),
             )

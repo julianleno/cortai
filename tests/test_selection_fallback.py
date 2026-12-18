@@ -249,6 +249,16 @@ class TestDbSelectionFields(unittest.TestCase):
 
 
 class TestStatusPageWarning(unittest.TestCase):
+    def test_aviso_anterior_sem_motor_continua_visivel(self):
+        from cortai import app as app_module
+        db.create_job(config.DB_PATH, "legado", "https://youtu.be/abc", "0", "10")
+        db.update_job(config.DB_PATH, "legado", status="completed",
+                      selection_warning="gemini: HTTP 402, créditos esgotados")
+        pagina = app_module.app.test_client().get(
+            "/status/legado", headers={"Accept-Language": "pt-BR"}).get_data(as_text=True)
+        self.assertIn("O motor local foi usado", pagina)
+        self.assertEqual(pagina.count("HTTP 402"), 1)
+
     def test_status_mostra_aviso_de_fallback_sem_chave(self):
         from cortai import app as app_module
         app_module.app.config["TESTING"] = True
@@ -262,6 +272,17 @@ class TestStatusPageWarning(unittest.TestCase):
         self.assertIn("A IA não respondeu", pagina)
         self.assertIn("regras locais", pagina)
         self.assertNotIn(FAKE_KEY, pagina)
+        self.assertEqual(pagina.count("HTTP 400"), 1)
+        client = app_module.app.test_client()
+        status = client.get("/api/status/job-fallback").get_json()
+        self.assertEqual(status["selection_engine"], "local_fallback")
+        self.assertNotIn(FAKE_KEY, status["selection_warning"])
+        db.set_setting(config.DB_PATH, "gemini_api_key", FAKE_KEY)
+        with mock.patch.object(app_module.preparo, "needs_setup", return_value=False):
+            home = client.get("/", headers={"Accept-Language": "pt-BR"}).get_data(as_text=True)
+        self.assertIn("o último corte usou regras locais", home)
+        self.assertNotIn(FAKE_KEY, home)
+        self.assertIn('data-case="titlecase"', home)
 
 
 if __name__ == "__main__":

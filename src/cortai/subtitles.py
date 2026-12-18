@@ -333,6 +333,20 @@ def format_word_casing(word: str, casing_mode: str = "uppercase", is_first_word:
     return word
 
 
+def titlecase_sample(sample: str) -> str:
+    """Apply the renderer's casing to preset text, keeping highlight markup intact."""
+    parts = re.split(r"(<[^>]+>)", sample)
+    first = True
+    for i in range(0, len(parts), 2):
+        words = re.split(r"(\s+)", parts[i])
+        for j in range(0, len(words), 2):
+            if words[j]:
+                words[j] = format_word_casing(words[j], "titlecase", first)
+                first = False
+        parts[i] = "".join(words)
+    return "".join(parts)
+
+
 def _render_plain_line(words: list[dict], preset: CaptionPreset, highlight_word: dict | None, casing_mode: str = "uppercase") -> str:
     parts = []
     for idx, word in enumerate(words):

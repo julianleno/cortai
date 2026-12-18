@@ -16,6 +16,7 @@ import logging
 import math
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from .providers.base import ProviderError, ProviderResponseInvalid
@@ -151,7 +152,7 @@ def _classify_failure(label: str, exc: BaseException, secrets) -> ProviderFailur
         return ProviderFailure(label, "resposta em formato inválido",
                                "invalid_response", None, detail)
     if isinstance(exc, ProviderError):
-        reason = getattr(exc, "reason", None) or _truncate(redact(str(exc), secrets), 120)
+        reason = getattr(exc, "reason", None) or "provedor indisponível"
         return ProviderFailure(label, reason or "erro do provedor",
                                "provider_error", None, detail)
     # Bug nosso (TypeError de assinatura, KeyError...) não vira
@@ -359,9 +360,12 @@ def select_clips(transcription: dict, min_duration: float, max_duration: float,
         engine, None, failures)
 
 
-def suggest_clips(*args, **kwargs) -> list[dict]:
-    """API legada: só os clipes. Prefira select_clips() para saber o motor."""
-    return select_clips(*args, **kwargs).clips
+def suggest_clips(*args, on_fallback: Callable[[str], None] | None = None, **kwargs) -> list[dict]:
+    """Mantém o aviso opcional da API legada só para a troca por regras locais."""
+    outcome = select_clips(*args, **kwargs)
+    if on_fallback and outcome.engine == ENGINE_LOCAL_FALLBACK and outcome.warning_text:
+        on_fallback(outcome.warning_text)
+    return outcome.clips
 
 
 # Alias for backwards compatibility

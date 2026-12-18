@@ -47,12 +47,14 @@ class OpenAIProvider:
         try:
             response = httpx.post(API_URL, json=payload, headers=headers, timeout=self.timeout_seconds)
             if response.status_code != 200:
-                raise ProviderError(f"OpenAI HTTP {response.status_code}: {response.text}")
+                raise ProviderError(f"OpenAI HTTP {response.status_code}: {response.text}", status_code=response.status_code)
 
             data = response.json()
             content = data["choices"][0]["message"]["content"]
             parsed_json = json.loads(content)
             return validate_clip_suggestions_schema(parsed_json)
+        except ProviderError:
+            raise
         except Exception as exc:
             logger.error("Erro na requisicao OpenAI: %s", exc)
             raise ProviderError(f"Falha no provedor OpenAI: {exc}") from exc

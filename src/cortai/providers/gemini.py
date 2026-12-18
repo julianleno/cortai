@@ -70,14 +70,14 @@ class GeminiProvider:
 
             if response.status_code in RETRYABLE_STATUS_CODES:
                 last_error = ProviderUnavailable(
-                    f"Gemini respondeu {response.status_code}: {response.text[:200]}"
+                    f"Gemini respondeu {response.status_code}: {response.text[:200]}", status_code=response.status_code
                 )
                 logger.warning("Gemini attempt %d/%d got status %d, retrying",
                                 attempt, self.max_retries + 1, response.status_code)
                 self._sleep_before_retry(attempt)
                 continue
 
-            raise ProviderUnavailable(f"Gemini respondeu {response.status_code}: {response.text[:200]}")
+            raise ProviderUnavailable(f"Gemini respondeu {response.status_code}: {response.text[:200]}", status_code=response.status_code)
 
         raise last_error or ProviderUnavailable("Gemini indisponivel apos retries")
 

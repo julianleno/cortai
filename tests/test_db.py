@@ -34,6 +34,14 @@ class TestPersistence(unittest.TestCase):
         self.assertEqual(reopened_job["status"], "completed")
         self.assertEqual(reopened_job["progress"], 100)
 
+    def test_selection_warning_survives_successful_render(self):
+        db.create_job(self.db_path, "local", "https://youtu.be/abc", "0", "5")
+        db.update_job(self.db_path, "local", selection_warning="gemini: HTTP 402")
+        db.update_job(self.db_path, "local", status="completed", error=None)
+        job = db.get_job(self.db_path, "local")
+        self.assertEqual(job["selection_warning"], "gemini: HTTP 402")
+        self.assertIsNone(job["error"])
+
     def test_update_job_failed_records_error(self):
         db.create_job(self.db_path, "job-fail", "https://youtu.be/err", "0", "5")
         db.update_job(self.db_path, "job-fail", status="failed", error="boom")

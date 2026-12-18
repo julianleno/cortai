@@ -21,7 +21,7 @@ from .i18n import gettext as _
 from .config import config
 from .core import RenderCancelled, download_video, render_clip_from_source, set_cancel_check
 from .segmentation import flatten_words, slice_transcription
-from .subtitles import CAPTION_FONTS, CAPTION_PRESETS, CAPTION_PRESETS_METADATA, validate_caption_font
+from .subtitles import CAPTION_FONTS, CAPTION_PRESETS, CAPTION_PRESETS_METADATA, titlecase_sample, validate_caption_font
 import json
 import uuid
 from urllib.parse import urlencode, urlparse
@@ -381,6 +381,7 @@ def index():
     return render_template(
         'index.html', templates=templates_available,
         caption_presets=CAPTION_PRESETS_METADATA, caption_fonts=CAPTION_FONTS,
+        titlecase_sample=titlecase_sample,
         ai_enabled=ai_enabled,
     )
 

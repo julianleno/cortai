@@ -10,6 +10,8 @@ import time
 from contextlib import closing
 from pathlib import Path
 
+from .redaction import redact, register_secrets
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
     id TEXT PRIMARY KEY,
@@ -23,6 +25,9 @@ CREATE TABLE IF NOT EXISTS jobs (
     vocabulary_json TEXT,
     language TEXT,
     render_options_json TEXT,
+    selection_engine TEXT,
+    selection_provider TEXT,
+    selection_warning TEXT,
     created_at REAL NOT NULL,
     updated_at REAL NOT NULL
 );
@@ -76,6 +81,10 @@ CREATE TABLE IF NOT EXISTS transcripts (
 # is enough here -- no real user data exists yet to warrant a full migration
 # framework.
 _JOBS_NEW_COLUMNS = {
+    # Issue #5: qual motor escolheu os clipes (ai/local/local_fallback),
+    # qual provedor respondeu e por que os anteriores falharam.
+    "selection_engine": "TEXT",
+    "selection_provider": "TEXT",
     "selection_warning": "TEXT",
     "source_video_path": "TEXT",
     "vocabulary_json": "TEXT",
@@ -134,6 +143,8 @@ def get_setting(db_path: str, key: str, default: str = None) -> str | None:
 
 
 def set_setting(db_path: str, key: str, value: str) -> None:
+    if key.endswith("_api_key"):
+        register_secrets([value])
     with closing(_connect(db_path)) as conn:
         conn.execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?", (key, value, value))
         conn.commit()
@@ -207,6 +218,11 @@ def update_job(db_path: str, job_id: str, *, expected_statuses: tuple[str, ...] 
         if "render_options_json" in fields:
             raise ValueError("Use apenas render_options ou render_options_json")
         fields["render_options_json"] = _json_payload(fields.pop("render_options"))
+    # Issue #5: erro/aviso nunca gravam chave (ex.: URL com ?key=).
+    # None continua None (não vira ""), para não quebrar IS NULL.
+    for field in ("error", "selection_warning"):
+        if isinstance(fields.get(field), str):
+            fields[field] = redact(fields[field])
     fields["updated_at"] = time.time()
     columns = ", ".join(f"{key} = ?" for key in fields)
     values = list(fields.values()) + [job_id]
@@ -241,6 +257,21 @@ def list_jobs(db_path: str, limit: int = 50) -> list[dict]:
             "SELECT * FROM jobs ORDER BY created_at DESC, rowid DESC LIMIT ?", (limit,)
         ).fetchall()
     return [_with_parsed_job_payloads(dict(row)) for row in rows]
+
+
+def get_last_selection_job(db_path: str) -> dict | None:
+    """Último job que já passou pela seleção de clipes (issue #5).
+
+    A home usa isso para não dizer "Com IA" quando o último corte na
+    verdade caiu para as regras locais. Ordena por updated_at (id é
+    UUID, não ordena por tempo).
+    """
+    with closing(_connect(db_path)) as conn:
+        row = conn.execute(
+            "SELECT * FROM jobs WHERE selection_engine IS NOT NULL "
+            "ORDER BY updated_at DESC, rowid DESC LIMIT 1"
+        ).fetchone()
+    return _with_parsed_job_payloads(dict(row)) if row else None
 
 
 def create_clip(db_path: str, clip_id: str, job_id: str, result_file: str, result_path: str,
@@ -305,6 +336,8 @@ def update_clip(db_path: str, clip_id: str, **fields) -> dict | None:
         if "render_options_json" in fields:
             raise ValueError("Use apenas render_options ou render_options_json")
         fields["render_options_json"] = _json_payload(fields.pop("render_options"))
+    if isinstance(fields.get("error"), str):
+        fields["error"] = redact(fields["error"])
     fields["updated_at"] = time.time()
     columns = ", ".join(f"{key} = ?" for key in fields)
     values = list(fields.values()) + [clip_id]

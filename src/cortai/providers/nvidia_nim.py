@@ -6,7 +6,9 @@ import time
 
 import httpx
 
-from .base import ProviderResponseInvalid, ProviderUnavailable, validate_clip_suggestions_schema
+from ..redaction import redact
+from .base import (ProviderResponseInvalid, ProviderUnavailable, http_error_reason,
+                   validate_clip_suggestions_schema)
 from .prompt import build_suggestion_prompt
 
 logger = logging.getLogger(__name__)
@@ -55,8 +57,13 @@ class NvidiaNimProvider:
                     timeout=self.timeout_seconds,
                 )
             except httpx.HTTPError as exc:
-                last_error = ProviderUnavailable(f"Falha de rede ao chamar NVIDIA NIM: {exc}")
-                logger.warning("NVIDIA NIM attempt %d/%d failed: %s", attempt, self.max_retries + 1, exc)
+                last_error = ProviderUnavailable(
+                    f"Falha de rede ao chamar NVIDIA NIM: {redact(exc)}",
+                    reason=("tempo de resposta esgotado"
+                            if isinstance(exc, httpx.TimeoutException)
+                            else "falha de conexão"),
+                )
+                logger.warning("NVIDIA NIM attempt %d/%d failed: %s", attempt, self.max_retries + 1, redact(exc))
                 self._sleep_before_retry(attempt)
                 continue
 
@@ -76,14 +83,20 @@ class NvidiaNimProvider:
 
             if response.status_code in RETRYABLE_STATUS_CODES:
                 last_error = ProviderUnavailable(
-                    f"NVIDIA NIM respondeu {response.status_code}: {response.text[:200]}", status_code=response.status_code
+                    f"NVIDIA NIM respondeu {response.status_code}",
+                    status_code=response.status_code,
+                    reason=http_error_reason(response.status_code, response.text),
                 )
                 logger.warning("NVIDIA NIM attempt %d/%d got status %d, retrying",
                                 attempt, self.max_retries + 1, response.status_code)
                 self._sleep_before_retry(attempt)
                 continue
 
-            raise ProviderUnavailable(f"NVIDIA NIM respondeu {response.status_code}: {response.text[:200]}", status_code=response.status_code)
+            raise ProviderUnavailable(
+                f"NVIDIA NIM respondeu {response.status_code}",
+                status_code=response.status_code,
+                reason=http_error_reason(response.status_code, response.text),
+            )
 
         raise last_error or ProviderUnavailable("NVIDIA NIM indisponivel apos retries")
 
@@ -97,7 +110,7 @@ class NvidiaNimProvider:
             pass
         match = _JSON_BLOCK_RE.search(content)
         if not match:
-            raise ProviderResponseInvalid(f"Nao foi possivel extrair JSON da resposta: {content[:200]}")
+            raise ProviderResponseInvalid(f"Nao foi possivel extrair JSON da resposta: {redact(content[:200])}")
         return json.loads(match.group(0))
 
     def _sleep_before_retry(self, attempt: int) -> None:

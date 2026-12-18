@@ -3,7 +3,9 @@ import json
 import logging
 import httpx
 
-from .base import ProviderError, ProviderUnavailable, validate_clip_suggestions_schema
+from ..redaction import redact
+from .base import (ProviderError, ProviderUnavailable, http_error_reason,
+                   validate_clip_suggestions_schema)
 from .prompt import build_suggestion_prompt
 
 logger = logging.getLogger(__name__)
@@ -47,7 +49,11 @@ class OpenAIProvider:
         try:
             response = httpx.post(API_URL, json=payload, headers=headers, timeout=self.timeout_seconds)
             if response.status_code != 200:
-                raise ProviderError(f"OpenAI HTTP {response.status_code}: {response.text}", status_code=response.status_code)
+                raise ProviderError(
+                    f"OpenAI HTTP {response.status_code}",
+                    status_code=response.status_code,
+                    reason=http_error_reason(response.status_code, response.text),
+                )
 
             data = response.json()
             content = data["choices"][0]["message"]["content"]
@@ -56,5 +62,5 @@ class OpenAIProvider:
         except ProviderError:
             raise
         except Exception as exc:
-            logger.error("Erro na requisicao OpenAI: %s", exc)
-            raise ProviderError(f"Falha no provedor OpenAI: {exc}") from exc
+            logger.error("Erro na requisicao OpenAI: %s", redact(exc))
+            raise ProviderError(f"Falha no provedor OpenAI: {redact(exc)}") from exc

@@ -18,6 +18,7 @@ from . import preparo
 from . import updater
 from . import i18n
 from .i18n import gettext as _
+from .redaction import install_log_redaction, redact
 from .config import config
 from .core import RenderCancelled, download_video, render_clip_from_source, set_cancel_check
 from .segmentation import flatten_words, slice_transcription
@@ -39,6 +40,9 @@ app.jinja_env.globals['bug_report_url'] = _ISSUES_URL + urlencode({
 app.jinja_env.globals['feature_request_url'] = _ISSUES_URL + urlencode({'template': 'feature_request.yml'})
 i18n.init_app(app)
 logger = logging.getLogger(__name__)
+# Issue #5: nenhuma chave (ex.: ?key= do Gemini) vai para log/HTML.
+install_log_redaction()
+app.jinja_env.filters['redact'] = redact
 
 db.init_db(config.DB_PATH, recover_orphans=True)
 preparo.activate_local_ffmpeg()  # FFmpeg portátil instalado pela tela de preparação
@@ -220,14 +224,18 @@ def process_suggestion_job(job_id, url, min_duration, max_duration, num_clips, l
         db.update_job(config.DB_PATH, job_id, progress=40)
         logger.info("Fase 7 suggestion job: gerando %d sugestoes de clipes (%ss - %ss)",
                     num_clips, min_duration, max_duration)
-        db.update_job(config.DB_PATH, job_id, selection_warning=None)
-        suggestions = clip_selection.suggest_clips_for_video(
+        # Issue #5: limpa o estado da tentativa anterior e grava qual
+        # motor escolheu os clipes antes de renderizar/concluir.
+        db.update_job(config.DB_PATH, job_id, selection_engine=None,
+                      selection_provider=None, selection_warning=None)
+        outcome = clip_selection.select_clips(
             full_transcription, min_duration=min_duration, max_duration=max_duration,
-            on_fallback=lambda message: db.update_job(config.DB_PATH, job_id, selection_warning=message),
             max_clips=num_clips, language=language,
             gemini_api_key=config.GEMINI_API_KEY, nvidia_api_key=config.NVIDIA_NIM_API_KEY,
             gemini_model=config.GEMINI_MODEL, nvidia_model=config.NVIDIA_NIM_MODEL,
         )
+        db.update_job(config.DB_PATH, job_id, **outcome.to_job_fields())
+        suggestions = outcome.clips
 
         if not suggestions:
             db.update_job(config.DB_PATH, job_id, expected_statuses=ACTIVE_JOB_STATUSES, status='failed', progress=100,
@@ -374,7 +382,7 @@ def index():
         return redirect(url_for('preparar'))
     templates_available = db.list_templates(config.DB_PATH)
     # Mesma resolução de chaves que clip_selection.suggest_clips_for_video (banco, depois .env).
-    ai_enabled = any(db.get_setting(config.DB_PATH, key, fallback) for key, fallback in (
+    ai_enabled = any((db.get_setting(config.DB_PATH, key, fallback) or "").strip() for key, fallback in (
         ("gemini_api_key", config.GEMINI_API_KEY),
         ("openai_api_key", os.getenv("OPENAI_API_KEY")),
         ("anthropic_api_key", os.getenv("ANTHROPIC_API_KEY")),
@@ -385,6 +393,9 @@ def index():
         caption_presets=CAPTION_PRESETS_METADATA, caption_fonts=CAPTION_FONTS,
         titlecase_sample=titlecase_sample,
         ai_enabled=ai_enabled,
+        # Issue #5: a home mostra o que aconteceu no último corte, não
+        # só se existe chave configurada.
+        last_selection=db.get_last_selection_job(config.DB_PATH),
     )
 
 @app.route('/projects')
@@ -568,8 +579,11 @@ def api_status(job_id):
         'rendered_count': sum(c['status'] == 'rendered' for c in clips),
         'failed_count': sum(c['status'] == 'failed' for c in clips),
     }
+    response['selection_engine'] = job.get('selection_engine')
+    response['selection_provider'] = job.get('selection_provider')
+    response['selection_warning'] = redact(job.get('selection_warning')) or None
     if job['status'] in ('partial', 'failed', 'interrupted'):
-        response['error'] = job.get('error') or 'Unknown error'
+        response['error'] = redact(job.get('error')) or 'Unknown error'
 
     return jsonify(response)
 

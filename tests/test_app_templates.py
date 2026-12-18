@@ -206,8 +206,9 @@ class TestAppTemplates(unittest.TestCase):
         os.makedirs(app_module.config.OUTPUT_DIR, exist_ok=True)
         with mock.patch.object(app_module, 'download_video', return_value="/fake/video.mp4"), \
              mock.patch.object(app_module.transcription_module, 'transcribe_video_file', return_value=fake_transcription), \
-             mock.patch.object(app_module.clip_selection, 'suggest_clips_for_video', return_value=fake_suggestions), \
-             mock.patch.object(app_module.clip_selection, 'suggest_clips', return_value=fake_suggestions), \
+             mock.patch.object(app_module.clip_selection, 'select_clips',
+                               return_value=app_module.clip_selection.SelectionOutcome(
+                                   fake_suggestions, app_module.clip_selection.ENGINE_LOCAL)), \
              mock.patch.object(app_module, 'render_clip_from_source', side_effect=fake_render_clip_from_source):
             app_module.db.create_job(app_module.config.DB_PATH, "job-submit-test", "https://youtu.be/test", "15", "60")
             app_module.process_suggestion_job(
